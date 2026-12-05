@@ -5,7 +5,7 @@
       casks = [
         "flux-app"
         "yubico-authenticator"
-        # TODO: guard this
+        "rex-app"
         "kobo"
         "tailscale-app"
         "steam"
