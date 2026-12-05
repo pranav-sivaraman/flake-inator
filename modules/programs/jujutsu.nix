@@ -12,9 +12,7 @@
         settings = {
           fsmonitor.backend = "watchman";
           fsmonitor.watchman.register-snapshot-trigger = true;
-          git = {
-            sign-on-push = true;
-          };
+          revsets.git-sign-on-push = "~signed() & mine()";
           signing = {
             behavior = "drop";
             backend = "ssh";
