@@ -11,17 +11,8 @@ in
       addons = firefox-addons pkgs.stdenv.hostPlatform.system;
     in
     {
-      home.packages = lib.optionals isDarwin [ pkgs.firefox-bin-unwrapped ];
-
-      home.activation.firefoxLaunchdEnvironment = lib.mkIf isDarwin (
-        lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-          /bin/launchctl setenv MOZ_LEGACY_PROFILES 1
-        ''
-      );
-
       programs.firefox = {
         enable = true;
-        package = lib.mkIf isDarwin null;
 
         policies = {
           # Updates & Background Services

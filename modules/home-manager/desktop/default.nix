@@ -4,7 +4,7 @@
     {
       home.packages = with pkgs; [
         slack
-        zotero
+        # zotero # TODO renable
       ];
 
       programs = {

@@ -34,7 +34,6 @@
         toml.enable = true;
         lua.enable = true;
         yaml.enable = true;
-        lean.enable = true;
       };
     };
   };
