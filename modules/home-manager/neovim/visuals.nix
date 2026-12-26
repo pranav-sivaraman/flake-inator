@@ -1,5 +1,4 @@
-_:
-{
+_: {
   flake.modules.homeManager.neovim = {
     programs.nvf.settings.vim = {
       ui.noice = {

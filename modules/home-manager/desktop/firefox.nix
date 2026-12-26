@@ -5,9 +5,8 @@ let
 in
 {
   flake.modules.homeManager.desktop =
-    { lib, pkgs, ... }:
+    { pkgs, ... }:
     let
-      isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
       addons = firefox-addons pkgs.stdenv.hostPlatform.system;
     in
     {
