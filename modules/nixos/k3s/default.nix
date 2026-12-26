@@ -1,0 +1,55 @@
+{ inputs, self, ... }:
+{
+  flake.modules.nixos.k3s =
+    { config, lib, ... }:
+    let
+      isServer = config.services.k3s.role == "server";
+    in
+    {
+      imports = [
+        inputs.preservation.nixosModules.preservation
+        self.modules.nixos.k3s-cilium
+        self.modules.nixos.k3s-flux
+        self.modules.nixos.sops
+      ];
+
+      sops.secrets."k3s/token" = { };
+
+      services.k3s = {
+        enable = true;
+        tokenFile = lib.mkDefault config.sops.secrets."k3s/token".path;
+        extraFlags = lib.optionals isServer [
+          "--write-kubeconfig=/var/lib/rancher/k3s/k3s.yaml"
+        ];
+      };
+
+      # Rootful k3s hardcodes /etc/rancher/node for node password/id.
+      # Create the directory in the immutable /etc image so Preservation can
+      # bind-mount the persisted copy from /persist over it.
+      environment.etc."rancher/node/.keep".text = "";
+
+      # Standard kubeconfig path via immutable /etc, real file in data dir.
+      environment.etc."rancher/k3s/k3s.yaml" = lib.mkIf isServer {
+        source = "/var/lib/rancher/k3s/k3s.yaml";
+        mode = "direct-symlink";
+      };
+
+      boot.kernel.sysctl."net.ipv4.ip_forward" = 1;
+
+      preservation.preserveAt."/persist".directories = [
+        {
+          directory = "/etc/rancher/node";
+          mode = "0700";
+        }
+        {
+          directory = "/var/lib/rancher/k3s";
+          mode = "0700";
+        }
+      ];
+
+      networking.firewall.allowedTCPPorts = [
+        10250
+      ] # kubelet
+      ++ lib.optional isServer 6443; # kube-apiserver
+    };
+}

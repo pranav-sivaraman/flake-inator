@@ -1,11 +1,8 @@
-{
-  flake.modules.nixos.default = {
+_: {
+  flake.modules.nixos.networking = {
     networking = {
-      firewall.enable = true;
+      useNetworkd = true;
       nftables.enable = true;
-      networkmanager.enable = false; # TODO: toggle this potentially?
-      useDHCP = false;
-      dhcpcd.enable = false;
     };
   };
 }

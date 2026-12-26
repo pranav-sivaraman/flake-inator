@@ -1,5 +1,5 @@
 {
-  flake.modules.darwin.default = {
+  flake.modules.darwin.homebrew = {
     homebrew = {
       enable = true;
       casks = [

@@ -1,6 +1,6 @@
 let
-  sharedNixConfig = { pkgs, config, ... }: {
-    enable = !pkgs.stdenv.hostPlatform.isDarwin;
+  sharedNixConfig = { config, ... }: {
+    enable = true;
     channel.enable = false;
     gc = {
       automatic = true;
@@ -15,19 +15,22 @@ let
   };
 in
 {
-  flake.modules.nixos.default = { pkgs, config, ... }: {
-    nix = sharedNixConfig { inherit pkgs config; } // {
+  flake.modules.nixos.nix = { config, ... }: {
+    nixpkgs.config = {
+      allowUnfree = true;
+      permittedInsecurePackages = [ "firefox-esr-140-bin-unwrapped-140.17.0esr" ];
+    };
+    nix = sharedNixConfig { inherit config; } // {
       gc.dates = "weekly";
     };
   };
 
-  flake.modules.darwin.default = { pkgs, config, ... }: {
-    nix = sharedNixConfig { inherit pkgs config; } // {
-      gc.interval = {
-        Weekday = 0;
-        Hour = 0;
-        Minute = 0;
-      };
+  # Determinate Nix manages the installation; nix-darwin only handles the rest.
+  flake.modules.darwin.nix = {
+    nixpkgs.config = {
+      allowUnfree = true;
+      permittedInsecurePackages = [ "firefox-esr-140-bin-unwrapped-140.17.0esr" ];
     };
+    nix.enable = false;
   };
 }

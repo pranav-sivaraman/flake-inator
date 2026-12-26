@@ -1,5 +1,5 @@
 {
-  flake.modules.darwin.default = {
+  flake.modules.darwin.system = {
     security.pam.services.sudo_local.touchIdAuth = true;
     system = {
       defaults = {
