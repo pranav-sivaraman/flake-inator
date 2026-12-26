@@ -13,6 +13,40 @@ in
         namespaces.${namespace}.metadata.annotations.
           "argocd.argoproj.io/sync-options" = "Prune=false";
 
+        # Default StorageClass: volumes are kept when the PVC is deleted.
+        storageClasses.openebs-zfspv = {
+          metadata = {
+            name = "openebs-zfspv";
+            annotations.
+              "storageclass.kubernetes.io/is-default-class" = "true";
+          };
+          provisioner = "zfs.csi.openebs.io";
+          reclaimPolicy = "Retain";
+          volumeBindingMode = "WaitForFirstConsumer";
+          allowVolumeExpansion = true;
+          parameters = {
+            poolname = "rpool/safe/persist/kubernetes";
+            fstype = "zfs";
+            shared = "yes";
+          };
+        };
+
+        # Disposable volumes (polling dirs, caches): delete with the PVC.
+        storageClasses.openebs-zfspv-scribble = {
+          metadata = {
+            name = "openebs-zfspv-scribble";
+          };
+          provisioner = "zfs.csi.openebs.io";
+          reclaimPolicy = "Delete";
+          volumeBindingMode = "WaitForFirstConsumer";
+          allowVolumeExpansion = true;
+          parameters = {
+            poolname = "rpool/safe/persist/kubernetes";
+            fstype = "zfs";
+            shared = "yes";
+          };
+        };
+
         helmRepositories.openebs = {
           metadata.namespace = namespace;
           spec = {

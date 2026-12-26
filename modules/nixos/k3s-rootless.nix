@@ -41,6 +41,8 @@
           "--rootless"
           "--data-dir=/var/lib/rancher/k3s"
           "--write-kubeconfig=/var/lib/rancher/k3s/k3s.yaml"
+          # Storage is provided by openebs-zfs; don't ship the local-path provisioner.
+          "--disable=local-storage"
         ];
       };
 
