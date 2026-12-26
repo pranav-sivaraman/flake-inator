@@ -109,27 +109,23 @@ in
   flake.nixidyModules.cilium =
     { cluster, ... }:
     {
-      applications.infrastructure = {
-        namespace = "flux-system";
-        output.path = "infrastructure/controllers";
-        resources = {
-          ociRepositories.cilium-chart.spec = {
-            interval = "1h";
-            # nixhelm metadata points to the HTTP Helm repo; use OCI explicitly.
-            url = "oci://quay.io/cilium/charts/cilium";
-            ref.tag = inputs.nixhelm.chartsMetadata.cilium.cilium.version;
+      applications.infrastructure.resources = {
+        ociRepositories.cilium-chart.spec = {
+          interval = "1h";
+          # nixhelm metadata points to the HTTP Helm repo; use OCI explicitly.
+          url = "oci://quay.io/cilium/charts/cilium";
+          ref.tag = inputs.nixhelm.chartsMetadata.cilium.cilium.version;
+        };
+        helmReleases.cilium.spec = {
+          releaseName = "cilium";
+          targetNamespace = "kube-system";
+          storageNamespace = "kube-system";
+          interval = "1h";
+          chartRef = {
+            kind = "OCIRepository";
+            name = "cilium-chart";
           };
-          helmReleases.cilium.spec = {
-            releaseName = "cilium";
-            targetNamespace = "kube-system";
-            storageNamespace = "kube-system";
-            interval = "1h";
-            chartRef = {
-              kind = "OCIRepository";
-              name = "cilium-chart";
-            };
-            values = mkCiliumValues { k8sServiceHost = cluster.apiHost; };
-          };
+          values = mkCiliumValues { k8sServiceHost = cluster.apiHost; };
         };
       };
     };

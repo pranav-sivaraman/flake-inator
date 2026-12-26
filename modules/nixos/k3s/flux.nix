@@ -92,56 +92,48 @@ in
       meta = inputs.nixhelm.chartsMetadata."controlplaneio-fluxcd"."flux-operator";
     in
     {
-      applications.infrastructure = {
-        namespace = "flux-system";
-        output.path = "infrastructure/controllers";
-        resources = {
-          ociRepositories."flux-operator-chart".spec = {
-            interval = "1h";
-            url = "${meta.repo}/${meta.chart}";
-            ref.tag = meta.version;
-          };
-          helmReleases."flux-operator".spec = {
-            releaseName = "flux-operator";
-            targetNamespace = "flux-system";
-            storageNamespace = "flux-system";
-            interval = "1h";
-            chartRef = {
-              kind = "OCIRepository";
-              name = "flux-operator-chart";
-            };
+      applications.infrastructure.resources = {
+        ociRepositories."flux-operator-chart".spec = {
+          interval = "1h";
+          url = "${meta.repo}/${meta.chart}";
+          ref.tag = meta.version;
+        };
+        helmReleases."flux-operator".spec = {
+          releaseName = "flux-operator";
+          targetNamespace = "flux-system";
+          storageNamespace = "flux-system";
+          interval = "1h";
+          chartRef = {
+            kind = "OCIRepository";
+            name = "flux-operator-chart";
           };
         };
       };
 
-      applications.cluster = {
-        namespace = "flux-system";
-        output.path = "clusters/prod";
-        resources = {
-          fluxInstances.flux.spec = mkFluxInstanceSpec { inherit (cluster) sync; };
+      applications.cluster.resources = {
+        fluxInstances.flux.spec = mkFluxInstanceSpec { inherit (cluster) sync; };
 
-          kustomizations.infrastructure.spec = {
-            interval = "5m";
-            prune = true;
-            wait = true;
-            sourceRef = {
-              kind = "OCIRepository";
-              name = "flux-system";
-            };
-            path = "./infrastructure";
+        kustomizations.infrastructure.spec = {
+          interval = "5m";
+          prune = true;
+          wait = true;
+          sourceRef = {
+            kind = "OCIRepository";
+            name = "flux-system";
           };
+          path = "./infrastructure";
+        };
 
-          kustomizations.apps.spec = {
-            interval = "5m";
-            prune = true;
-            wait = true;
-            sourceRef = {
-              kind = "OCIRepository";
-              name = "flux-system";
-            };
-            path = "./apps";
-            dependsOn = [ { name = "infrastructure"; } ];
+        kustomizations.apps.spec = {
+          interval = "5m";
+          prune = true;
+          wait = true;
+          sourceRef = {
+            kind = "OCIRepository";
+            name = "flux-system";
           };
+          path = "./apps";
+          dependsOn = [ { name = "infrastructure"; } ];
         };
       };
     };

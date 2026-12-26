@@ -5,21 +5,28 @@ in
 {
   flake.nixidyModules.openebs-zfs =
     { cluster, ... }:
+    let
+      namespace = "openebs";
+    in
     {
-      applications.openebs-zfs = {
-        namespace = "openebs";
-        createNamespace = true;
-        output.path = "infrastructure/controllers";
-        resources = {
-          helmRepositories.openebs.spec = {
+      applications.infrastructure.resources = {
+        namespaces.${namespace}.metadata.annotations.
+          "argocd.argoproj.io/sync-options" = "Prune=false";
+
+        helmRepositories.openebs = {
+          metadata.namespace = namespace;
+          spec = {
             interval = "1h";
             url = meta.repo;
           };
+        };
 
-          helmReleases.openebs-zfs.spec = {
+        helmReleases.openebs-zfs = {
+          metadata.namespace = namespace;
+          spec = {
             releaseName = "openebs-zfs";
-            targetNamespace = "openebs";
-            storageNamespace = "openebs";
+            targetNamespace = namespace;
+            storageNamespace = namespace;
             interval = "1h";
             chart.spec = {
               inherit (meta) chart;

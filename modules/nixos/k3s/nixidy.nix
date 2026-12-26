@@ -11,6 +11,18 @@ let
     pkgs: modules:
     let
       baseModule = { generators, ... }: {
+        # Application layout: which nixidy app renders to which repo folder.
+        applications = {
+          infrastructure = {
+            namespace = "flux-system";
+            output.path = "infrastructure/controllers";
+          };
+          cluster = {
+            namespace = "flux-system";
+            output.path = "clusters/prod";
+          };
+        };
+
         nixidy.appOfApps.name = "__argocd";
         nixidy.target.repository = "https://git.example.invalid/flake-inator";
         nixidy.target.branch = "main";
