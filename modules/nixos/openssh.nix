@@ -35,9 +35,6 @@
 
         services.openssh.hostKeys = lib.mkDefault hostKeys;
 
-        # Restore the host identity clients trust. sshd-keygen only needs it in stage 2.
-        preservation.preserveAt."/persist".directories = lib.mkIf (cfg.hostKeys == hostKeys) [ keyDir ];
-
         # Bake compatibility links into read-only /etc only for the relocated defaults.
         environment.etc = lib.mkIf (cfg.hostKeys == hostKeys) (
           lib.listToAttrs (

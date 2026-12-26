@@ -36,13 +36,10 @@
 
       boot.kernel.sysctl."net.ipv4.ip_forward" = 1;
 
+      # /var/lib/rancher/k3s is its own dataset.
       preservation.preserveAt."/persist".directories = [
         {
           directory = "/etc/rancher/node";
-          mode = "0700";
-        }
-        {
-          directory = "/var/lib/rancher/k3s";
           mode = "0700";
         }
       ];

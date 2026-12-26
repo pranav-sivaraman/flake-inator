@@ -29,8 +29,6 @@
           }
         ];
       };
-
-      preserveAt."/persist".directories = [ "/home" ];
     };
   };
 }

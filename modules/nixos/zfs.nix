@@ -1,4 +1,4 @@
-{ inputs, ... }: {
+{ inputs, lib, ... }: {
   flake.modules.nixos.zfs = {
     imports = [ inputs.disko.nixosModules.disko ];
 
@@ -64,35 +64,57 @@
 
       # Datasets define storage policies, not application boundaries.
       # Only safe/* is snapshotted by zrepl. Use /run for runtime-only files.
-      datasets = {
-        # Roll back to @blank on every boot (rollback.nix).
-        "local/root" = {
-          type = "zfs_fs";
-          mountpoint = "/";
-          postCreateHook = ''
-            zfs list -t snapshot rpool/local/root@blank >/dev/null 2>&1 ||
-              zfs snapshot rpool/local/root@blank
-          '';
-        };
+      datasets =
+        {
+          # Roll back to @blank on every boot (rollback.nix).
+          "local/root" = {
+            type = "zfs_fs";
+            mountpoint = "/";
+            postCreateHook = ''
+              zfs list -t snapshot rpool/local/root@blank >/dev/null 2>&1 ||
+                zfs snapshot rpool/local/root@blank
+            '';
+          };
 
-        # Nix garbage collection manages the store independently of root rollback.
-        "local/nix" = {
-          type = "zfs_fs";
-          mountpoint = "/nix";
-        };
+          # Nix garbage collection manages the store independently of root rollback.
+          "local/nix" = {
+            type = "zfs_fs";
+            mountpoint = "/nix";
+          };
 
-        # Keep across reboots, but not required for recovery.
-        "local/state" = {
-          type = "zfs_fs";
-          mountpoint = "/state";
-        };
+          # Keep across reboots, but not required for recovery.
+          "local/state" = {
+            type = "zfs_fs";
+            mountpoint = "/state";
+          };
 
-        # Restore user data and the identities that own it together.
-        "safe/persist" = {
-          type = "zfs_fs";
-          mountpoint = "/persist";
-        };
-      };
+          # File-level preservation targets and /etc bind mounts.
+          "safe/persist" = {
+            type = "zfs_fs";
+            mountpoint = "/persist";
+          };
+
+          # ZFS local-PV volumes backed by OpenEBS.
+          "safe/persist/kubernetes" = {
+            type = "zfs_fs";
+            mountpoint = "none";
+          };
+        }
+        // lib.mapAttrs'
+          (
+            path: mountpoint:
+            lib.nameValuePair "safe/persist/${path}" {
+              type = "zfs_fs";
+              inherit mountpoint;
+            }
+          )
+          {
+            home = "/home";
+            var-lib-nixos = "/var/lib/nixos";
+            var-lib-openssh = "/var/lib/openssh";
+            var-lib-sops-nix = "/var/lib/sops-nix";
+            var-lib-rancher-k3s = "/var/lib/rancher/k3s";
+          };
     };
 
     fileSystems."/persist".neededForBoot = true;

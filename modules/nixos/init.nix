@@ -23,16 +23,9 @@
       };
       users.mutableUsers = false;
 
+      # /var/lib/nixos is its own dataset; userborn reads it once ZFS mounts
+      # datasets early in boot.
       preservation.preserveAt."/persist" = {
-        directories = [
-          {
-            # Userborn runs before stage 2 preservation mounts. Restore its account
-            # files first so dynamic UIDs/GIDs still match ownership of restored data.
-            directory = "/var/lib/nixos";
-            inInitrd = true;
-          }
-        ];
-
         files = [
           {
             # PID 1 reads the machine ID as it switches to the real root.
