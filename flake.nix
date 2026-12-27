@@ -14,6 +14,12 @@
     flake-parts.url = "github:hercules-ci/flake-parts";
     flake-parts.inputs.nixpkgs-lib.follows = "nixpkgs";
 
+    # TODO: Revisit nixhelm. Here it mainly supplies chart metadata (repo URL,
+    # chart name, and version), while Flux downloads the chart at runtime.
+    # Updating nixhelm via flake.lock gives little visibility into whether a
+    # version bump addresses a CVE or contains a breaking change. Consider
+    # explicit pins with release-note links, or vendoring and publishing
+    # charts through our own OCI artifact for stronger reproducibility.
     nixhelm.url = "github:nix-community/nixhelm";
     nixhelm.inputs.nixpkgs.follows = "nixpkgs";
 
