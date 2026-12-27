@@ -27,11 +27,43 @@
               metadata.labels = labels;
               spec = {
                 automountServiceAccountToken = false;
-                volumes.data.persistentVolumeClaim.claimName = "data";
+                volumes = {
+                  data.persistentVolumeClaim.claimName = "data";
+                  cache.emptyDir = { };
+                  tmp.emptyDir = { };
+                };
+                initContainers.prepare = {
+                  image = "busybox:1.37.0";
+                  command = [
+                    "sh"
+                    "-c"
+                    "chown -R 65532:65532 /app/data /app/cache /tmp"
+                  ];
+                  volumeMounts = {
+                    "/app/data".name = "data";
+                    "/app/cache".name = "cache";
+                    "/tmp".name = "tmp";
+                  };
+                  securityContext = {
+                    runAsUser = 0;
+                    runAsGroup = 0;
+                    allowPrivilegeEscalation = false;
+                  };
+                };
                 containers.pocket-id = {
-                  image = "ghcr.io/pocket-id/pocket-id:v2.19.3";
+                  image = "ghcr.io/pocket-id/pocket-id:v3.5.0";
                   ports.http.containerPort = 1411;
-                  volumeMounts."/app/data".name = "data";
+                  securityContext = {
+                    runAsNonRoot = true;
+                    runAsUser = 65532;
+                    runAsGroup = 65532;
+                    allowPrivilegeEscalation = false;
+                  };
+                  volumeMounts = {
+                    "/app/data".name = "data";
+                    "/app/cache".name = "cache";
+                    "/tmp".name = "tmp";
+                  };
                   env = {
                     APP_URL.value = "https://${host}";
                     TRUST_PROXY.value = "true";
