@@ -78,7 +78,7 @@ in
 
     kubeletDir = lib.mkOption {
       type = lib.types.str;
-      default = "/var/lib/rancher/k3s/agent/kubelet";
+      default = "/var/lib/kubelet";
       description = "Kubelet root directory used by k3s on cluster nodes.";
     };
 
