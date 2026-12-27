@@ -20,8 +20,7 @@
           };
 
           deployments.pocket-id.spec = {
-            # Restore /app/data and supply the original encryption key before scaling to 1.
-            replicas = 0;
+            replicas = 1;
             strategy.type = "Recreate";
             selector.matchLabels = labels;
             template = {
