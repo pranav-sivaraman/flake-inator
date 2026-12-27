@@ -1,8 +1,10 @@
 { ... }:
 {
   flake.nixidyModules.gateway-api =
-    { cluster, pkgs, generators, ... }: 
+    { cluster, config, pkgs, generators, ... }:
     let
+      wildcard = config.applications.gateway-tls.resources.certificates.wildcard.spec;
+      hostname = builtins.head wildcard.dnsNames;
       gatewayApi = {
         src = pkgs.fetchFromGitHub {
           owner = "kubernetes-sigs";
@@ -47,6 +49,31 @@
         resources = {
           namespaces.gateway = { };
 
+          httpRoutes.redirect-to-https = {
+            metadata.namespace = "gateway";
+            spec = {
+              parentRefs = [
+                {
+                  name = "shared";
+                  sectionName = "http";
+                }
+              ];
+              rules = [
+                {
+                  filters = [
+                    {
+                      type = "RequestRedirect";
+                      requestRedirect = {
+                        scheme = "https";
+                        statusCode = 308;
+                      };
+                    }
+                  ];
+                }
+              ];
+            };
+          };
+
           gateways.shared = {
             metadata.namespace = "gateway";
             spec = {
@@ -62,7 +89,25 @@
                   name = "http";
                   protocol = "HTTP";
                   port = 80;
+                  inherit hostname;
+                  # Only the gateway namespace can attach routes on plaintext HTTP.
+                  allowedRoutes.namespaces.from = "Same";
+                }
+                {
+                  name = "https";
+                  protocol = "HTTPS";
+                  port = 443;
+                  inherit hostname;
                   allowedRoutes.namespaces.from = "All";
+                  tls = {
+                    mode = "Terminate";
+                    certificateRefs = [
+                      {
+                        kind = "Secret";
+                        name = wildcard.secretName;
+                      }
+                    ];
+                  };
                 }
               ];
             };
