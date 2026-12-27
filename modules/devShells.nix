@@ -5,6 +5,7 @@ _: {
         flake-edit
         age
         sops
+        cf
         fluxcd
         kubectl
         k9s
