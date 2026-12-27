@@ -137,6 +137,8 @@ in
             kind = "CiliumL2AnnouncementPolicy";
             metadata.name = "lan";
             spec = {
+              # TODO: Revisit L2 announcements across nodes with different LAN
+              # interfaces (eno2 on agentc, enp2s0 on agentn).
               interfaces = [ "^${cluster.lanInterface}$" ];
               loadBalancerIPs = true;
             };
