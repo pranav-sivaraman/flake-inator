@@ -4,7 +4,6 @@
     { ... }:
     let
       host = "pocket-id.praarthana.space";
-      labels.app = "pocket-id";
     in
     {
       applications.pocket-id = {
@@ -12,74 +11,52 @@
         createNamespace = true;
         output.path = "apps/pocket-id";
 
-        resources = {
-          persistentVolumeClaims.data.spec = {
-            storageClassName = "openebs-zfspv";
-            accessModes = [ "ReadWriteOnce" ];
-            resources.requests.storage = "5Gi";
-          };
-
-          deployments.pocket-id.spec = {
-            replicas = 1;
-            strategy.type = "Recreate";
-            selector.matchLabels = labels;
-            template = {
-              metadata.labels = labels;
-              spec = {
-                automountServiceAccountToken = false;
-                volumes = {
-                  data.persistentVolumeClaim.claimName = "data";
-                  cache.emptyDir = { };
-                  tmp.emptyDir = { };
-                };
-                initContainers.prepare = {
-                  image = "busybox:1.37.0";
-                  command = [
-                    "sh"
-                    "-c"
-                    "chown -R 65532:65532 /app/data /app/cache /tmp"
-                  ];
-                  volumeMounts = {
-                    "/app/data".name = "data";
-                    "/app/cache".name = "cache";
-                    "/tmp".name = "tmp";
-                  };
-                  securityContext = {
-                    runAsUser = 0;
-                    runAsGroup = 0;
-                    allowPrivilegeEscalation = false;
-                  };
-                };
-                containers.pocket-id = {
-                  image = "ghcr.io/pocket-id/pocket-id:v3.5.0";
-                  ports.http.containerPort = 1411;
-                  securityContext = {
-                    runAsNonRoot = true;
-                    runAsUser = 65532;
-                    runAsGroup = 65532;
-                    allowPrivilegeEscalation = false;
-                  };
-                  volumeMounts = {
-                    "/app/data".name = "data";
-                    "/app/cache".name = "cache";
-                    "/tmp".name = "tmp";
-                  };
-                  env = {
-                    APP_URL.value = "https://${host}";
-                    TRUST_PROXY.value = "true";
-                    ENCRYPTION_KEY.valueFrom.secretKeyRef = {
-                      name = "pocket-id";
-                      key = "ENCRYPTION_KEY";
-                    };
-                  };
-                };
+        objects = [
+          {
+            apiVersion = "postgresql.cnpg.io/v1";
+            kind = "Cluster";
+            metadata.name = "pocket-id-db";
+            spec = {
+              instances = 1;
+              storage = {
+                size = "5Gi";
+                storageClass = "openebs-zfspv";
               };
             };
+          }
+        ];
+
+        resources = {
+          ociRepositories.pocket-id.spec = {
+            interval = "1h";
+            url = "oci://ghcr.io/pocket-id/charts/pocket-id";
+            ref.tag = "3.5.0";
           };
 
-          services.pocket-id.spec = {
-            selector = labels;
-            ports.http.port = 1411;
+          helmReleases.pocket-id.spec = {
+            releaseName = "pocket-id";
+            targetNamespace = "pocket-id";
+            storageNamespace = "pocket-id";
+            interval = "1h";
+            chartRef = {
+              kind = "OCIRepository";
+              name = "pocket-id";
+            };
+            values = {
+              appUrl = "https://${host}";
+              existingSecret = "pocket-id";
+              # Keep the chart created but stopped until the v3 export is restored.
+              replicaCount = 0;
+              extraEnv = [
+                {
+                  name = "DB_CONNECTION_STRING";
+                  valueFrom.secretKeyRef = {
+                    name = "pocket-id-db-app";
+                    key = "uri";
+                  };
+                }
+              ];
+            };
           };
 
           httpRoutes.pocket-id.spec = {
