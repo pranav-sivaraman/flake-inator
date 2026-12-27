@@ -12,6 +12,10 @@ let
       ipam.operator.clusterPoolIPv4PodCIDRList = [ "10.42.0.0/16" ];
       kubeProxyReplacement = true;
       gatewayAPI.enabled = true;
+      # Avoid a same-node Gateway hairpin timeout between Envoy and the backend.
+      # Client IPs still reach the gateway via X-Forwarded-For.
+      # https://github.com/cilium/cilium/issues/48045
+      envoy.useOriginalSourceAddress = false;
       l2announcements.enabled = true;
       k8sClientRateLimit = {
         qps = 20;
