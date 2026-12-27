@@ -1,4 +1,4 @@
-{ inputs, lib, ... }: {
+{ inputs, ... }: {
   flake.modules.nixos.zfs = {
     imports = [ inputs.disko.nixosModules.disko ];
 
@@ -95,28 +95,12 @@
           mountpoint = "/persist";
         };
 
-        # ZFS local-PV volumes backed by OpenEBS.
-        "safe/persist/kubernetes" = {
+        # Users' home directories.
+        "safe/persist/home" = {
           type = "zfs_fs";
-          mountpoint = null;
+          mountpoint = "/home";
         };
-      }
-      //
-        lib.mapAttrs'
-          (
-            path: mountpoint:
-            lib.nameValuePair "safe/persist/${path}" {
-              type = "zfs_fs";
-              inherit mountpoint;
-            }
-          )
-          {
-            home = "/home";
-            var-lib-nixos = "/var/lib/nixos";
-            var-lib-openssh = "/var/lib/openssh";
-            var-lib-sops-nix = "/var/lib/sops-nix";
-            var-lib-rancher-k3s = "/var/lib/rancher/k3s";
-          };
+      };
     };
 
     fileSystems."/persist".neededForBoot = true;

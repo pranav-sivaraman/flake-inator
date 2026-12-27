@@ -26,6 +26,12 @@
     {
       imports = [ inputs.preservation.nixosModules.preservation ];
 
+      # OpenSSH host keys live outside the rolled-back root.
+      disko.devices.zpool.rpool.datasets."safe/persist/openssh" = {
+        type = "zfs_fs";
+        mountpoint = keyDir;
+      };
+
       config = lib.mkIf cfg.enable {
         services.openssh.settings = {
           PasswordAuthentication = false;

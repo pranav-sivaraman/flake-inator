@@ -10,6 +10,7 @@
         inputs.preservation.nixosModules.preservation
         self.modules.nixos.k3s-cilium
         self.modules.nixos.k3s-flux
+        self.modules.nixos.k3s-openebs-zfs
         self.modules.nixos.sops
       ];
 
@@ -39,6 +40,11 @@
       boot.kernel.sysctl."net.ipv4.ip_forward" = 1;
 
       # /var/lib/rancher/k3s is its own dataset.
+      disko.devices.zpool.rpool.datasets."safe/persist/k3s" = {
+        type = "zfs_fs";
+        mountpoint = "/var/lib/rancher/k3s";
+      };
+
       preservation.preserveAt."/persist".directories = [
         {
           directory = "/etc/rancher/node";

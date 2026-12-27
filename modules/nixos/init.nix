@@ -25,6 +25,11 @@
 
       # /var/lib/nixos is its own dataset; userborn reads it once ZFS mounts
       # datasets early in boot.
+      disko.devices.zpool.rpool.datasets."safe/persist/nixos" = {
+        type = "zfs_fs";
+        mountpoint = "/var/lib/nixos";
+      };
+
       preservation.preserveAt."/persist" = {
         files = [
           {

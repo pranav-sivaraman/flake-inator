@@ -1,6 +1,7 @@
 { inputs, ... }:
 let
   meta = inputs.nixhelm.chartsMetadata.openebs.zfs-localpv;
+  kubePool = "rpool/safe/persist/kubernetes";
 in
 {
   flake.nixidyModules.openebs-zfs =
@@ -23,7 +24,7 @@ in
           volumeBindingMode = "WaitForFirstConsumer";
           allowVolumeExpansion = true;
           parameters = {
-            poolname = "rpool/safe/persist/kubernetes";
+            poolname = kubePool;
             fstype = "zfs";
             shared = "yes";
           };
@@ -39,7 +40,7 @@ in
           volumeBindingMode = "WaitForFirstConsumer";
           allowVolumeExpansion = true;
           parameters = {
-            poolname = "rpool/safe/persist/kubernetes";
+            poolname = kubePool;
             fstype = "zfs";
             shared = "yes";
           };
@@ -78,4 +79,12 @@ in
         };
       };
     };
+
+  # ZFS local-PV volumes backed by OpenEBS.
+  flake.modules.nixos.k3s-openebs-zfs = {
+    disko.devices.zpool.rpool.datasets."safe/persist/kubernetes" = {
+      type = "zfs_fs";
+      mountpoint = null;
+    };
+  };
 }
