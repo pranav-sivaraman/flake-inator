@@ -6,6 +6,7 @@ _: {
         age
         sops
         fluxcd
+        k9s
       ];
     };
   };
