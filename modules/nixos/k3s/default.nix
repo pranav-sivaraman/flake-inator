@@ -44,6 +44,9 @@
 
       boot.kernel.sysctl."net.ipv4.ip_forward" = 1;
 
+      # NFS clients (CSI node plugin) may mount volumes on any node.
+      boot.supportedFilesystems = [ "nfs" ];
+
       # /var/lib/rancher/k3s is its own dataset.
       disko.devices.zpool.rpool.datasets."safe/persist/k3s" = {
         type = "zfs_fs";
