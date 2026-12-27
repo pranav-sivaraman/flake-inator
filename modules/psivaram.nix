@@ -8,6 +8,7 @@
 
       users.users.psivaram = {
         isNormalUser = true;
+        extraGroups = [ "wheel" ];
         description = "psivaram";
         hashedPasswordFile = config.sops.secrets."users/psivaram/hashedPassword".path;
         openssh.authorizedKeys.keys = [
@@ -15,6 +16,8 @@
           "sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAIHiGaA36EZ/k/prPZpZwDN2e85UCTkmlCSmk1StomRqhAAAAEnNzaDphdXRoZW50aWNhdGlvbg=="
         ];
       };
+
+      boot.initrd.network.ssh.authorizedKeys = config.users.users.psivaram.openssh.authorizedKeys.keys;
 
       home-manager.users.psivaram.imports = [ self.modules.homeManager.default ];
     };

@@ -26,33 +26,33 @@
     {
       imports = [ inputs.preservation.nixosModules.preservation ];
 
+      services.openssh.enable = lib.mkDefault true;
+
       # OpenSSH host keys live outside the rolled-back root.
-      disko.devices.zpool.rpool.datasets."safe/persist/openssh" = {
+      disko.devices.zpool.rpool.datasets."safe/persist/openssh" = lib.mkIf cfg.enable {
         type = "zfs_fs";
         mountpoint = keyDir;
       };
 
-      config = lib.mkIf cfg.enable {
-        services.openssh.settings = {
-          PasswordAuthentication = false;
-          KbdInteractiveAuthentication = false;
-          PermitRootLogin = "prohibit-password";
-        };
-
-        services.openssh.hostKeys = lib.mkDefault hostKeys;
-
-        # Bake compatibility links into read-only /etc only for the relocated defaults.
-        environment.etc = lib.mkIf (cfg.hostKeys == hostKeys) (
-          lib.listToAttrs (
-            map (
-              path:
-              lib.nameValuePair "ssh/${baseNameOf path}" {
-                source = path;
-                mode = "direct-symlink";
-              }
-            ) keyFiles
-          )
-        );
+      services.openssh.settings = {
+        PasswordAuthentication = false;
+        KbdInteractiveAuthentication = false;
+        PermitRootLogin = "prohibit-password";
       };
+
+      services.openssh.hostKeys = lib.mkDefault hostKeys;
+
+      # Bake compatibility links into read-only /etc only for the relocated defaults.
+      environment.etc = lib.mkIf (cfg.enable && cfg.hostKeys == hostKeys) (
+        lib.listToAttrs (
+          map (
+            path:
+            lib.nameValuePair "ssh/${baseNameOf path}" {
+              source = path;
+              mode = "direct-symlink";
+            }
+          ) keyFiles
+        )
+      );
     };
 }

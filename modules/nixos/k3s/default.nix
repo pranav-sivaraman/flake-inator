@@ -11,7 +11,7 @@
         self.modules.nixos.k3s-cilium
         self.modules.nixos.k3s-flux
         self.modules.nixos.k3s-openebs-zfs
-        self.modules.nixos.sops
+        inputs.sops-nix.nixosModules.sops
       ];
 
       sops.secrets."k3s/token" = { };

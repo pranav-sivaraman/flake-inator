@@ -32,7 +32,10 @@
               }
             ];
           };
-          networking.defaultGateway = "192.168.1.1";
+          networking.defaultGateway = {
+            address = "192.168.1.1";
+            interface = "eno2";
+          };
           networking.nameservers = [ "192.168.1.1" ];
 
           services.k3s = {
