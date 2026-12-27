@@ -138,9 +138,17 @@ in
     };
 
   flake.nixidyModules.flux =
-    { cluster, ... }:
+    {
+      cluster,
+      config,
+      lib,
+      ...
+    }:
     let
       meta = inputs.nixhelm.chartsMetadata."controlplaneio-fluxcd"."flux-operator";
+      hasApps = lib.any (app: app.output.path == "apps" || lib.hasPrefix "apps/" app.output.path) (
+        builtins.attrValues config.applications
+      );
     in
     {
       applications.infrastructure.resources = {
@@ -175,16 +183,18 @@ in
           path = "./infrastructure";
         };
 
-        kustomizations.apps.spec = {
-          interval = "5m";
-          prune = true;
-          wait = true;
-          sourceRef = {
-            kind = "OCIRepository";
-            name = "flux-system";
+        kustomizations.apps = lib.mkIf hasApps {
+          spec = {
+            interval = "5m";
+            prune = true;
+            wait = true;
+            sourceRef = {
+              kind = "OCIRepository";
+              name = "flux-system";
+            };
+            path = "./apps";
+            dependsOn = [ { name = "infrastructure"; } ];
           };
-          path = "./apps";
-          dependsOn = [ { name = "infrastructure"; } ];
         };
       };
     };

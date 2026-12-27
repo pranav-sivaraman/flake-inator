@@ -27,6 +27,7 @@ jobs:
           nix develop -c flux push artifact \
             oci://ghcr.io/pranav-sivaraman/flake-inator-cluster:prod \
             --path=./result \
+            --resolve-symlinks \
             --source="${{ github.server_url }}/${{ github.repository }}" \
             --revision="${{ github.sha }}" \
             --creds="${REGISTRY_USER}:${REGISTRY_TOKEN}"
