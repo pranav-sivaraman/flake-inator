@@ -1,6 +1,7 @@
 { inputs, config, ... }:
 let
   inherit (config.cluster) gatewayIP;
+  podCIDR = "10.42.0.0/16";
 
   mkCiliumValues =
     { k8sServiceHost }:
@@ -9,13 +10,9 @@ let
         replicas = 1;
         rollOutPods = true;
       };
-      ipam.operator.clusterPoolIPv4PodCIDRList = [ "10.42.0.0/16" ];
+      ipam.operator.clusterPoolIPv4PodCIDRList = [ podCIDR ];
       kubeProxyReplacement = true;
       gatewayAPI.enabled = true;
-      # Avoid a same-node Gateway hairpin timeout between Envoy and the backend.
-      # Client IPs still reach the gateway via X-Forwarded-For.
-      # https://github.com/cilium/cilium/issues/48045
-      envoy.useOriginalSourceAddress = false;
       l2announcements.enabled = true;
       k8sClientRateLimit = {
         qps = 20;
@@ -25,7 +22,7 @@ let
       inherit k8sServiceHost;
       k8sServicePort = 6443;
       routingMode = "native";
-      ipv4NativeRoutingCIDR = "10.42.0.0/16";
+      ipv4NativeRoutingCIDR = podCIDR;
       autoDirectNodeRoutes = true;
       bpf = {
         masquerade = true;
@@ -73,10 +70,11 @@ in
 
           networking.firewall = {
             allowedTCPPorts = [ 4240 ]; # Cilium health checks
-            # Cilium's TPROXY mark selects the local proxy routing table. For
-            # Gateway traffic, check the source route without that mark instead.
+            # Cilium marks both Gateway requests and pod replies to Envoy for
+            # local delivery. Check their source routes without the TPROXY mark.
             extraReversePathFilterRules = ''
               meta mark 0x200 ip daddr ${gatewayIP} tcp dport { 80, 443 } fib saddr oif exists accept
+              meta mark 0x200 ip saddr ${podCIDR} ct direction reply fib saddr oif exists accept
             '';
             extraInputRules = ''
               ip daddr ${gatewayIP} tcp dport { 80, 443 } accept
