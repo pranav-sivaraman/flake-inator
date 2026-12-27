@@ -1,5 +1,7 @@
-{ inputs, ... }:
+{ inputs, config, ... }:
 let
+  inherit (config.cluster) gatewayIP;
+
   mkCiliumValues =
     { k8sServiceHost }:
     {
@@ -67,6 +69,14 @@ in
 
           networking.firewall = {
             allowedTCPPorts = [ 4240 ]; # Cilium health checks
+            # Cilium's TPROXY mark selects the local proxy routing table. For
+            # Gateway traffic, check the source route without that mark instead.
+            extraReversePathFilterRules = ''
+              meta mark 0x200 ip daddr ${gatewayIP} tcp dport { 80, 443 } fib saddr oif exists accept
+            '';
+            extraInputRules = ''
+              ip daddr ${gatewayIP} tcp dport { 80, 443 } accept
+            '';
           };
 
           # Cilium installs routes and policy rules from userspace; keep
