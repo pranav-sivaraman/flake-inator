@@ -7,7 +7,7 @@
       networking
       nix
       openssh
-      perlless
+      # perlless
       preservation
       psivaram
       remote-unlock
