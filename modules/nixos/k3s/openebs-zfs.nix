@@ -10,15 +10,13 @@ in
     in
     {
       applications.infrastructure.resources = {
-        namespaces.${namespace}.metadata.annotations.
-          "argocd.argoproj.io/sync-options" = "Prune=false";
+        namespaces.${namespace}.metadata.annotations."argocd.argoproj.io/sync-options" = "Prune=false";
 
         # Default StorageClass: volumes are kept when the PVC is deleted.
         storageClasses.openebs-zfspv = {
           metadata = {
             name = "openebs-zfspv";
-            annotations.
-              "storageclass.kubernetes.io/is-default-class" = "true";
+            annotations."storageclass.kubernetes.io/is-default-class" = "true";
           };
           provisioner = "zfs.csi.openebs.io";
           reclaimPolicy = "Retain";
