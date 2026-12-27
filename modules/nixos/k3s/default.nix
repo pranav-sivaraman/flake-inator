@@ -21,10 +21,13 @@
         tokenFile = lib.mkDefault config.sops.secrets."k3s/token".path;
         extraFlags = lib.optionals isServer [
           "--write-kubeconfig=/var/lib/rancher/k3s/k3s.yaml"
+        ];
+        disable = lib.optionals isServer [
           # Storage is provided by openebs-zfs; don't ship the local-path provisioner.
-          "--disable=local-storage"
-          # Cilium provides Gateway API resources.
-          "--disable=traefik"
+          "local-storage"
+          # Cilium provides Gateway API resources and LoadBalancer IPs.
+          "traefik"
+          "servicelb"
         ];
       };
 

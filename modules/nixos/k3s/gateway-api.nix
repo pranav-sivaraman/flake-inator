@@ -1,7 +1,7 @@
 { ... }:
 {
   flake.nixidyModules.gateway-api =
-    { pkgs, generators, ... }:
+    { cluster, pkgs, generators, ... }: 
     let
       gatewayApi = {
         src = pkgs.fetchFromGitHub {
@@ -51,6 +51,12 @@
             metadata.namespace = "gateway";
             spec = {
               gatewayClassName = "cilium";
+              addresses = [
+                {
+                  type = "IPAddress";
+                  value = cluster.gatewayIP;
+                }
+              ];
               listeners = [
                 {
                   name = "http";

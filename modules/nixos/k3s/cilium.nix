@@ -10,6 +10,11 @@ let
       ipam.operator.clusterPoolIPv4PodCIDRList = [ "10.42.0.0/16" ];
       kubeProxyReplacement = true;
       gatewayAPI.enabled = true;
+      l2announcements.enabled = true;
+      k8sClientRateLimit = {
+        qps = 20;
+        burst = 40;
+      };
       rollOutCiliumPods = true;
       inherit k8sServiceHost;
       k8sServicePort = 6443;
@@ -114,23 +119,48 @@ in
   flake.nixidyModules.cilium =
     { cluster, ... }:
     {
-      applications.infrastructure.resources = {
-        ociRepositories.cilium-chart.spec = {
-          interval = "1h";
-          # nixhelm metadata points to the HTTP Helm repo; use OCI explicitly.
-          url = "oci://quay.io/cilium/charts/cilium";
-          ref.tag = inputs.nixhelm.chartsMetadata.cilium.cilium.version;
-        };
-        helmReleases.cilium.spec = {
-          releaseName = "cilium";
-          targetNamespace = "kube-system";
-          storageNamespace = "kube-system";
-          interval = "1h";
-          chartRef = {
-            kind = "OCIRepository";
-            name = "cilium-chart";
+      applications.infrastructure = {
+        objects = [
+          {
+            apiVersion = "cilium.io/v2";
+            kind = "CiliumLoadBalancerIPPool";
+            metadata.name = "lan";
+            spec.blocks = [
+              {
+                start = cluster.gatewayIP;
+                stop = cluster.gatewayIP;
+              }
+            ];
+          }
+          {
+            apiVersion = "cilium.io/v2alpha1";
+            kind = "CiliumL2AnnouncementPolicy";
+            metadata.name = "lan";
+            spec = {
+              interfaces = [ "^${cluster.lanInterface}$" ];
+              loadBalancerIPs = true;
+            };
+          }
+        ];
+
+        resources = {
+          ociRepositories.cilium-chart.spec = {
+            interval = "1h";
+            # nixhelm metadata points to the HTTP Helm repo; use OCI explicitly.
+            url = "oci://quay.io/cilium/charts/cilium";
+            ref.tag = inputs.nixhelm.chartsMetadata.cilium.cilium.version;
           };
-          values = mkCiliumValues { k8sServiceHost = cluster.apiHost; };
+          helmReleases.cilium.spec = {
+            releaseName = "cilium";
+            targetNamespace = "kube-system";
+            storageNamespace = "kube-system";
+            interval = "1h";
+            chartRef = {
+              kind = "OCIRepository";
+              name = "cilium-chart";
+            };
+            values = mkCiliumValues { k8sServiceHost = cluster.apiHost; };
+          };
         };
       };
     };

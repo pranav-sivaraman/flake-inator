@@ -64,6 +64,18 @@ in
       description = "Kubernetes API server address exposed to cluster components.";
     };
 
+    lanInterface = lib.mkOption {
+      type = lib.types.str;
+      default = "eno2";
+      description = "LAN interface used for Cilium L2 announcements.";
+    };
+
+    gatewayIP = lib.mkOption {
+      type = lib.types.str;
+      default = "192.168.1.200";
+      description = "VIP assigned to the shared Cilium Gateway.";
+    };
+
     kubeletDir = lib.mkOption {
       type = lib.types.str;
       default = "/var/lib/rancher/k3s/agent/kubelet";

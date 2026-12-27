@@ -2,6 +2,9 @@
 {
   cluster = {
     apiHost = self.nixosConfigurations.agentc.config.networking.primaryIPv4Address;
+    lanInterface = builtins.head (
+      builtins.attrNames self.nixosConfigurations.agentc.config.networking.interfaces
+    );
     sync = {
       url = "oci://ghcr.io/pranav-sivaraman/flake-inator-cluster";
       ref = "prod";
