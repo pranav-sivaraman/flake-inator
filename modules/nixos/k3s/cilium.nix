@@ -3,9 +3,14 @@ let
   mkCiliumValues =
     { k8sServiceHost }:
     {
-      operator.replicas = 1;
+      operator = {
+        replicas = 1;
+        rollOutPods = true;
+      };
       ipam.operator.clusterPoolIPv4PodCIDRList = [ "10.42.0.0/16" ];
       kubeProxyReplacement = true;
+      gatewayAPI.enabled = true;
+      rollOutCiliumPods = true;
       inherit k8sServiceHost;
       k8sServicePort = 6443;
       routingMode = "native";
