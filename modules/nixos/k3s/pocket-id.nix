@@ -15,7 +15,10 @@
           {
             apiVersion = "postgresql.cnpg.io/v1";
             kind = "Cluster";
-            metadata.name = "pocket-id-db";
+            metadata = {
+              name = "pocket-id-db";
+              namespace = "pocket-id";
+            };
             spec = {
               instances = 1;
               storage = {
