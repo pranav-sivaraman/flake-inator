@@ -1,5 +1,15 @@
 { self, inputs, ... }:
 {
+  cluster = {
+    apiHost = self.nixosConfigurations.agentc.config.networking.primaryIPv4Address;
+    sync = {
+      url = "oci://ghcr.io/pranav-sivaraman/flake-inator-cluster";
+      ref = "prod";
+      path = "clusters/prod";
+      pullSecret = "ghcr-auth";
+    };
+  };
+
   flake.nixosConfigurations.agentc = inputs.nixpkgs.lib.nixosSystem {
     modules = [
       self.modules.nixos.default
@@ -25,7 +35,10 @@
           networking.defaultGateway = "192.168.1.1";
           networking.nameservers = [ "192.168.1.1" ];
 
-          services.k3s.role = "server";
+          services.k3s = {
+            role = "server";
+            nodeIP = config.networking.primaryIPv4Address;
+          };
 
           disko.devices.disk.main = {
             type = "disk";

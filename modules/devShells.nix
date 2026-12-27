@@ -5,6 +5,7 @@ _: {
         flake-edit
         age
         sops
+        fluxcd
       ];
     };
   };

@@ -42,13 +42,64 @@ in
     in
     {
       config = lib.mkIf isServer {
+        sops.secrets."ghcr/dockerconfigjson" = { };
+
+        systemd.services.k3s-secrets = {
+          description = "Reconcile Kubernetes secrets from sops-nix";
+          after = [ "k3s.service" ];
+          wants = [ "k3s.service" ];
+          wantedBy = [ "multi-user.target" ];
+          environment.KUBECONFIG = "/etc/rancher/k3s/k3s.yaml";
+          restartTriggers = [ config.sops.secrets."ghcr/dockerconfigjson".sopsFile ];
+          path = [
+            pkgs.kubectl
+            pkgs.coreutils
+          ];
+          serviceConfig = {
+            Type = "oneshot";
+            RemainAfterExit = false;
+            Restart = "on-failure";
+            RestartSec = 5;
+          };
+          script = ''
+            set -euo pipefail
+
+            for _ in $(seq 1 60); do
+              if kubectl get nodes >/dev/null 2>&1; then
+                break
+              fi
+              sleep 2
+            done
+            kubectl get nodes >/dev/null
+
+            kubectl create namespace flux-system \
+              --dry-run=client -o yaml | kubectl apply -f -
+
+            kubectl -n flux-system create secret docker-registry ghcr-auth \
+              --from-file=.dockerconfigjson=${config.sops.secrets."ghcr/dockerconfigjson".path} \
+              --dry-run=client -o yaml | kubectl apply -f -
+          '';
+        };
+
+        systemd.timers.k3s-secrets = {
+          wantedBy = [ "timers.target" ];
+          timerConfig = {
+            OnBootSec = "1min";
+            OnUnitActiveSec = "1h";
+            Unit = "k3s-secrets.service";
+          };
+        };
+
         system.services.k3s-bootstrap-flux = bootstrap.mkK3sBootstrap {
           name = "k3s-bootstrap-flux";
           description = "Bootstrap Flux Operator and FluxInstance";
           namespace = "flux-system";
           release = "flux-operator";
           guard = "deployment flux-operator";
-          after = [ "k3s-bootstrap-cilium.service" ];
+          after = [
+            "k3s-bootstrap-cilium.service"
+            "k3s-secrets.service"
+          ];
           requires = [ "k3s-bootstrap-cilium.service" ];
           configData = {
             chart.source = fluxOperatorChart;

@@ -98,7 +98,7 @@
         # ZFS local-PV volumes backed by OpenEBS.
         "safe/persist/kubernetes" = {
           type = "zfs_fs";
-          mountpoint = "none";
+          mountpoint = null;
         };
       }
       //

@@ -24,7 +24,7 @@ let
         };
 
         nixidy.appOfApps.name = "__argocd";
-        nixidy.target.repository = "https://git.example.invalid/flake-inator";
+        nixidy.target.repository = "https://github.com/pranav-sivaraman/flake-inator";
         nixidy.target.branch = "main";
         nixidy.applicationImports = [
           (generators.fromChartCRDModule {
