@@ -8,6 +8,8 @@ let
   namespace = name;
   datasetParent = "safe/persist/nfs";
   snapshotParent = "safe/persist/nfs-snapshots";
+  nfsMount = "/srv/nfs";
+  snapshotMount = "/var/lib/democratic-csi/snapshots";
   driverName = "org.democratic-csi.nfs";
   driverImage = {
     # Chart default registry is ghcr.io/democratic-csi/democratic-csi.
@@ -30,14 +32,14 @@ in
       "${datasetParent}" = {
         type = "zfs_fs";
         options = {
-          mountpoint = "/srv/nfs";
+          mountpoint = nfsMount;
           canmount = "off";
         };
       };
       "${snapshotParent}" = {
         type = "zfs_fs";
         options = {
-          mountpoint = "/var/lib/democratic-csi/snapshots";
+          mountpoint = snapshotMount;
           canmount = "off";
         };
       };
@@ -125,6 +127,16 @@ in
                       mountPath = "/host";
                       mountPropagation = "Bidirectional";
                     }
+                    {
+                      name = "nfs-root";
+                      mountPath = nfsMount;
+                      mountPropagation = "HostToContainer";
+                    }
+                    {
+                      name = "nfs-snapshots";
+                      mountPath = snapshotMount;
+                      mountPropagation = "HostToContainer";
+                    }
                   ];
                 };
                 extraVolumes = [
@@ -133,6 +145,20 @@ in
                     hostPath = {
                       path = "/";
                       type = "Directory";
+                    };
+                  }
+                  {
+                    name = "nfs-root";
+                    hostPath = {
+                      path = nfsMount;
+                      type = "DirectoryOrCreate";
+                    };
+                  }
+                  {
+                    name = "nfs-snapshots";
+                    hostPath = {
+                      path = snapshotMount;
+                      type = "DirectoryOrCreate";
                     };
                   }
                 ];
