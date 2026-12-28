@@ -1,4 +1,9 @@
-{ inputs, config, ... }:
+{
+  inputs,
+  self,
+  config,
+  ...
+}:
 let
   inherit (config.cluster) gatewayIP;
   podCIDR = "10.42.0.0/16";
@@ -92,7 +97,8 @@ in
         # Cluster setup only needed on servers.
         (lib.mkIf isServer (
           let
-            ciliumChart = (inputs.nixhelm.charts { inherit pkgs; }).cilium.cilium;
+            ciliumChart =
+              (inputs.nixidy.packages.${pkgs.stdenv.hostPlatform.system}.mkChartAttrs "${self}/charts").cilium;
             ciliumValues = mkCiliumValues { inherit k8sServiceHost; };
           in
           {
@@ -129,7 +135,7 @@ in
     };
 
   flake.nixidyModules.cilium =
-    { cluster, ... }:
+    { charts, cluster, ... }:
     {
       applications.infrastructure = {
         objects = [
@@ -158,22 +164,18 @@ in
         ];
 
         resources = {
-          ociRepositories.cilium-chart.spec = {
-            interval = "1h";
-            # nixhelm metadata points to the HTTP Helm repo; use OCI explicitly.
-            url = "oci://quay.io/cilium/charts/cilium";
-            ref.tag = inputs.nixhelm.chartsMetadata.cilium.cilium.version;
-          };
-          helmReleases.cilium.spec = {
-            releaseName = "cilium";
-            targetNamespace = "kube-system";
-            storageNamespace = "kube-system";
-            interval = "1h";
-            chartRef = {
-              kind = "OCIRepository";
-              name = "cilium-chart";
+          helmReleases.cilium = self.lib.mkHelmRelease {
+            chart = charts.cilium;
+            # Keep the HelmRelease in flux-system to avoid pruning the existing
+            # CNI release during migration.
+            namespace = "flux-system";
+
+            spec = {
+              releaseName = "cilium";
+              targetNamespace = "kube-system";
+              storageNamespace = "kube-system";
+              values = mkCiliumValues { k8sServiceHost = cluster.apiHost; };
             };
-            values = mkCiliumValues { k8sServiceHost = cluster.apiHost; };
           };
         };
       };
