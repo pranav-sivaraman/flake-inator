@@ -23,6 +23,7 @@
             };
             spec = {
               instances = 1;
+              enableSuperuserAccess = true;
               storage = {
                 size = "10Gi";
                 storageClass = "openebs-zfspv";
@@ -89,17 +90,14 @@
                 containers.main.image.tag = "v4.0.1";
                 containers.main.env = {
                   DB_HOSTNAME = "immich-db-rw";
+                  DB_DATABASE_NAME = "app";
                   DB_USERNAME.valueFrom.secretKeyRef = {
-                    name = "immich-db-app";
+                    name = "immich-db-superuser";
                     key = "username";
                   };
                   DB_PASSWORD.valueFrom.secretKeyRef = {
-                    name = "immich-db-app";
+                    name = "immich-db-superuser";
                     key = "password";
-                  };
-                  DB_DATABASE_NAME.valueFrom.secretKeyRef = {
-                    name = "immich-db-app";
-                    key = "dbname";
                   };
                 };
               };
