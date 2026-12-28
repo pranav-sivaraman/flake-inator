@@ -3,7 +3,7 @@
   flake.nixidyModules.immich =
     { ... }:
     let
-      host = "photo.praarthana.space";
+      host = "photos.praarthana.space";
       namespace = "immich";
       release = "immich";
     in
@@ -85,8 +85,7 @@
 
             values = {
               controllers.main = {
-                # Restore the library and database before starting the stack.
-                replicas = 0;
+                replicas = 1;
                 containers.main.image.tag = "v4.0.1";
                 containers.main.env = {
                   DB_HOSTNAME = "immich-db-rw";
