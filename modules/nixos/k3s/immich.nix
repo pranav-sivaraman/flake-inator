@@ -59,6 +59,20 @@
               ];
             };
           }
+          {
+            apiVersion = "postgresql.cnpg.io/v1";
+            kind = "DatabaseRole";
+            metadata = {
+              name = "immich";
+              inherit namespace;
+            };
+            spec = {
+              cluster.name = "immich-db";
+              name = "immich";
+              login = false;
+              superuser = false;
+            };
+          }
         ];
 
         resources = {
