@@ -44,12 +44,31 @@
                 ];
               };
             }
-            # TODO: enable after infrastructure namespaces are exempted/labeled.
             # See https://docs.k3s.io/security/hardening-guide#pod-security
-            # {
-            #   name = "PodSecurity";
-            #   configuration = { ... };
-            # }
+            {
+              name = "PodSecurity";
+              configuration = {
+                apiVersion = "pod-security.admission.config.k8s.io/v1beta1";
+                kind = "PodSecurityConfiguration";
+                defaults = {
+                  enforce = "restricted";
+                  enforce-version = "latest";
+                  audit = "restricted";
+                  audit-version = "latest";
+                  warn = "restricted";
+                  warn-version = "latest";
+                };
+                exemptions = {
+                  usernames = [ ];
+                  runtimeClasses = [ ];
+                  namespaces = [
+                    "kube-system"
+                    "openebs"
+                    "democratic-csi"
+                  ];
+                };
+              };
+            }
           ];
         }
       );
@@ -79,12 +98,10 @@
 
         kube-apiserver-arg = [
           # See https://docs.k3s.io/security/hardening-guide#control-129
-          # TODO: verify EventRateLimit doesn't alter default admission plugins.
-          # "enable-admission-plugins=NodeRestriction,EventRateLimit"
+          "enable-admission-plugins=NodeRestriction,EventRateLimit"
 
           # See https://docs.k3s.io/security/hardening-guide#pod-security
-          # TODO: enable together with the admission plugin line above.
-          # "admission-control-config-file=${admissionConfig}"
+          "admission-control-config-file=${admissionConfig}"
 
           # See https://docs.k3s.io/security/hardening-guide#api-server-audit-configuration
           "audit-log-path=/var/lib/rancher/k3s/server/logs/audit.log"
