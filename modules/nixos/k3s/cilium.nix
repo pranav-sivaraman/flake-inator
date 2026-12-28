@@ -102,12 +102,6 @@ in
             ciliumValues = mkCiliumValues { inherit k8sServiceHost; };
           in
           {
-            services.k3s.extraFlags = [
-              "--flannel-backend=none"
-              "--disable-network-policy"
-              "--disable-kube-proxy"
-            ];
-
             system.services.k3s-bootstrap-cilium = bootstrap.mkK3sBootstrap {
               name = "k3s-bootstrap-cilium";
               description = "Bootstrap Cilium Helm release";
