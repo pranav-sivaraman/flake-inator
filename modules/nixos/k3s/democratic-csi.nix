@@ -47,49 +47,39 @@ in
   };
 
   flake.nixidyModules.democratic-csi =
-    { cluster, ... }:
     {
-      applications.infrastructure.resources = {
-        namespaces.${namespace} = { };
+      charts,
+      cluster,
+      lib,
+      ...
+    }:
+    {
+      applications.infrastructure.resources = lib.mkMerge [
+        (self.lib.mkHTTPRepository {
+          chart = charts.democratic-csi;
+          inherit namespace;
+        })
+        {
+          namespaces.${namespace} = { };
 
-        helmRepositories.${name} = {
-          metadata.namespace = namespace;
-          spec = {
-            interval = "1h";
-            url = "https://democratic-csi.github.io/charts/";
+          storageClasses.zfs-nfs = {
+            provisioner = driverName;
+            reclaimPolicy = "Retain";
+            volumeBindingMode = "Immediate";
+            allowVolumeExpansion = true;
+            parameters.fsType = "nfs";
+            mountOptions = [
+              "nfsvers=4.1"
+              "hard"
+              "noatime"
+            ];
           };
-        };
 
-        storageClasses.zfs-nfs = {
-          provisioner = driverName;
-          reclaimPolicy = "Retain";
-          volumeBindingMode = "Immediate";
-          allowVolumeExpansion = true;
-          parameters.fsType = "nfs";
-          mountOptions = [
-            "nfsvers=4.1"
-            "hard"
-            "noatime"
-          ];
-        };
+          helmReleases.${name} = self.lib.mkHelmRelease {
+            chart = charts.democratic-csi;
+            inherit namespace;
 
-        helmReleases.${name} = {
-          metadata.namespace = namespace;
-          spec = {
-            releaseName = name;
-            targetNamespace = namespace;
-            storageNamespace = namespace;
-            interval = "1h";
-            chart.spec = {
-              chart = name;
-              version = "0.15.1";
-              interval = "1h";
-              sourceRef = {
-                kind = "HelmRepository";
-                inherit name;
-              };
-            };
-            values = {
+            spec.values = {
               csiDriver = {
                 name = driverName;
                 fsGroupPolicy = "File";
@@ -168,7 +158,7 @@ in
               };
             };
           };
-        };
-      };
+        }
+      ];
     };
 }

@@ -1,10 +1,7 @@
-{ inputs, ... }:
-let
-  meta = inputs.nixhelm.chartsMetadata.jetstack.cert-manager;
-in
+{ self, ... }:
 {
   flake.nixidyModules.cert-manager =
-    { generators, pkgs, ... }:
+    { charts, generators, ... }:
     let
       namespace = "cert-manager";
       domain = "praarthana.space";
@@ -14,38 +11,19 @@ in
       nixidy.applicationImports = [
         (generators.fromChartCRDModule {
           name = "cert-manager";
-          chart = (inputs.nixhelm.charts { inherit pkgs; }).jetstack.cert-manager;
+          chart = charts.cert-manager;
           values.crds.enabled = true;
-          kindFilter = [
-            "ClusterIssuer"
-            "Certificate"
-          ];
         })
       ];
 
       applications.infrastructure.resources = {
         namespaces.${namespace} = { };
 
-        ociRepositories.cert-manager = {
-          metadata.namespace = namespace;
-          spec = {
-            interval = "1h";
-            url = "oci://quay.io/jetstack/charts/cert-manager";
-            ref.tag = meta.version;
-          };
-        };
+        helmReleases.cert-manager = self.lib.mkHelmRelease {
+          chart = charts.cert-manager;
+          inherit namespace;
 
-        helmReleases.cert-manager = {
-          metadata.namespace = namespace;
-          spec = {
-            releaseName = "cert-manager";
-            interval = "1h";
-            chartRef = {
-              kind = "OCIRepository";
-              name = "cert-manager";
-            };
-            values.crds.enabled = true;
-          };
+          spec.values.crds.enabled = true;
         };
       };
 
