@@ -40,7 +40,7 @@
           })
           {
             namespaces.${namespace}.metadata.labels = {
-              "pod-security.kubernetes.io/enforce" = "baseline";
+              "pod-security.kubernetes.io/enforce" = "restricted";
               "pod-security.kubernetes.io/audit" = "restricted";
               "pod-security.kubernetes.io/warn" = "restricted";
             };
@@ -70,6 +70,9 @@
               inherit namespace;
 
               spec.values = {
+                podSecurityContext = self.lib.security.pod;
+                securityContext = self.lib.security.container;
+
                 jellyfin.env = [
                   {
                     name = "JELLYFIN_PublishedServerUrl";
@@ -111,6 +114,7 @@
                   {
                     name = "init-data-dirs";
                     image = "docker.io/library/busybox:1.37";
+                    securityContext = self.lib.security.container;
                     command = [
                       "sh"
                       "-c"
