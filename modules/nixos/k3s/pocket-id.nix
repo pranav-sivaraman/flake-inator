@@ -1,51 +1,32 @@
-_:
+{ self, ... }:
 {
   flake.nixidyModules.pocket-id =
-    _:
+    { charts, ... }:
     let
       host = "pocket-id.praarthana.space";
+      namespace = "pocket-id";
+      dbClusterName = "pocket-id-db";
     in
     {
       applications.pocket-id = {
-        namespace = "pocket-id";
+        inherit namespace;
         createNamespace = true;
         output.path = "apps/pocket-id";
 
-        objects = [
-          {
-            apiVersion = "postgresql.cnpg.io/v1";
-            kind = "Cluster";
-            metadata = {
-              name = "pocket-id-db";
-              namespace = "pocket-id";
-            };
-            spec = {
-              instances = 1;
-              storage = {
-                size = "5Gi";
-                storageClass = "openebs-zfspv";
-              };
-            };
-          }
-        ];
-
         resources = {
-          ociRepositories.pocket-id.spec = {
-            interval = "1h";
-            url = "oci://ghcr.io/pocket-id/charts/pocket-id";
-            ref.tag = "3.5.0";
+          cnpgClusters.${dbClusterName}.spec = {
+            instances = 1;
+            storage = {
+              size = "5Gi";
+              storageClass = "openebs-zfspv";
+            };
           };
 
-          helmReleases.pocket-id.spec = {
-            releaseName = "pocket-id";
-            targetNamespace = "pocket-id";
-            storageNamespace = "pocket-id";
-            interval = "1h";
-            chartRef = {
-              kind = "OCIRepository";
-              name = "pocket-id";
-            };
-            values = {
+          helmReleases.pocket-id = self.lib.mkHelmRelease {
+            chart = charts.pocket-id;
+            inherit namespace;
+
+            spec.values = {
               appUrl = "https://${host}";
               existingSecret = "pocket-id";
               replicaCount = 1;
@@ -53,7 +34,8 @@ _:
                 {
                   name = "DB_CONNECTION_STRING";
                   valueFrom.secretKeyRef = {
-                    name = "pocket-id-db-app";
+                    # CloudNativePG creates this Secret for the application user.
+                    name = "${dbClusterName}-app";
                     key = "uri";
                   };
                 }
