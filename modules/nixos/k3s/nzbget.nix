@@ -4,9 +4,9 @@
     { charts, ... }:
     let
       host = "nzbget.praarthana.space";
-      namespace = "arrstack";
       port = 6789;
       inherit (self.lib) security;
+      inherit (self.lib.arrstack) namespace dataClaim;
     in
     {
       applications.nzbget = {
@@ -79,7 +79,7 @@
               persistence = {
                 config.existingClaim = "nzbget-config";
                 data = {
-                  existingClaim = "media-data";
+                  existingClaim = dataClaim;
                   globalMounts = [
                     {
                       path = "/data/usenet";

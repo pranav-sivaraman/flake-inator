@@ -4,33 +4,11 @@
     { charts, lib, ... }:
     let
       host = "jellyfin.praarthana.space";
-      # Shared namespace for the media stack; holds the media-data PVC that
-      # all *arr apps mount.
-      namespace = "arrstack";
-      dataClaim = "media-data";
-
-      # TRaSH-recommended layout, shared with the *arr stack on one filesystem
-      # (https://trash-guides.info/File-and-Folder-Structure/).
-      dataDirs = [
-        "torrents/books"
-        "torrents/movies"
-        "torrents/music"
-        "torrents/tv"
-        "usenet/incomplete"
-        "usenet/complete/books"
-        "usenet/complete/movies"
-        "usenet/complete/music"
-        "usenet/complete/tv"
-        "media/books"
-        "media/movies"
-        "media/music"
-        "media/tv"
-      ];
+      inherit (self.lib.arrstack) namespace dataClaim dataDirs;
     in
     {
       applications.jellyfin = {
         inherit namespace;
-        createNamespace = true;
         output.path = "apps/jellyfin";
 
         resources = lib.mkMerge [
@@ -39,12 +17,6 @@
             inherit namespace;
           })
           {
-            namespaces.${namespace}.metadata.labels = {
-              "pod-security.kubernetes.io/enforce" = "restricted";
-              "pod-security.kubernetes.io/audit" = "restricted";
-              "pod-security.kubernetes.io/warn" = "restricted";
-            };
-
             persistentVolumeClaims.jellyfin-config.spec = {
               storageClassName = "openebs-zfspv";
               accessModes = [ "ReadWriteOnce" ];
@@ -55,14 +27,6 @@
               storageClassName = "openebs-zfspv-scribble";
               accessModes = [ "ReadWriteOnce" ];
               resources.requests.storage = "10Gi";
-            };
-
-            # One RWX dataset for downloads + library so hardlinks and atomic
-            # moves work across apps. Grows in place via volume expansion.
-            persistentVolumeClaims.${dataClaim}.spec = {
-              storageClassName = "zfs-nfs";
-              accessModes = [ "ReadWriteMany" ];
-              resources.requests.storage = "500Gi";
             };
 
             helmReleases.jellyfin = self.lib.mkHelmRelease {
