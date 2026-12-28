@@ -80,9 +80,11 @@
             inherit namespace;
 
             spec.values = {
+              defaultPodOptions.securityContext = self.lib.security.pod;
+
               controllers.main = {
                 replicas = 1;
-                containers.main.image.tag = "v4.0.1";
+                containers.main.securityContext = self.lib.security.container;
                 containers.main.env = {
                   DB_HOSTNAME = "immich-db-rw";
                   DB_DATABASE_NAME = "app";

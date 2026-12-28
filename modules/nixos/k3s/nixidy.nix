@@ -95,6 +95,22 @@ in
       system: mkEnv inputs.nixpkgs.legacyPackages.${system} prodModules
     );
 
+    flake.lib.security = {
+      pod = {
+        runAsNonRoot = true;
+        runAsUser = 1000;
+        runAsGroup = 1000;
+        fsGroup = 1000;
+        seccompProfile.type = "RuntimeDefault";
+      };
+
+      container = {
+        allowPrivilegeEscalation = false;
+        capabilities.drop = [ "ALL" ];
+        seccompProfile.type = "RuntimeDefault";
+      };
+    };
+
     flake.lib.mkKubernetesGitops =
       {
         pkgs,
