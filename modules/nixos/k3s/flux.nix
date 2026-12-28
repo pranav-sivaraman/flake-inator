@@ -158,17 +158,10 @@ in
         (generators.fromChartCRDModule {
           name = "flux-operator";
           chart = charts.flux-operator;
-          kindFilter = [ "FluxInstance" ];
         })
         (generators.fromChartCRDModule {
           name = "fluxcd";
           chart = charts.flux2;
-          kindFilter = [
-            "OCIRepository"
-            "HelmRepository"
-            "Kustomization"
-            "HelmRelease"
-          ];
         })
       ];
 
