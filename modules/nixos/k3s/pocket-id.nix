@@ -48,8 +48,7 @@
             values = {
               appUrl = "https://${host}";
               existingSecret = "pocket-id";
-              # Keep the chart created but stopped until the v3 export is restored.
-              replicaCount = 0;
+              replicaCount = 1;
               extraEnv = [
                 {
                   name = "DB_CONNECTION_STRING";
