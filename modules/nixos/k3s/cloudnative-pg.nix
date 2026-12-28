@@ -1,10 +1,7 @@
-{ inputs, ... }:
-let
-  meta = inputs.nixhelm.chartsMetadata.cloudnative-pg.cloudnative-pg;
-in
+{ self, ... }:
 {
   flake.nixidyModules.cloudnative-pg =
-    { ... }:
+    { charts, ... }:
     let
       namespace = "cnpg-system";
     in
@@ -12,29 +9,11 @@ in
       applications.infrastructure.resources = {
         namespaces.${namespace} = { };
 
-        helmRepositories.cloudnative-pg = {
-          metadata.namespace = namespace;
-          spec = {
-            interval = "1h";
-            url = meta.repo;
-          };
-        };
+        helmReleases.cloudnative-pg = self.lib.mkHelmRelease {
+          chart = charts.cloudnative-pg;
+          inherit namespace;
 
-        helmReleases.cloudnative-pg = {
-          metadata.namespace = namespace;
           spec = {
-            releaseName = "cloudnative-pg";
-            targetNamespace = namespace;
-            storageNamespace = namespace;
-            interval = "1h";
-            chart.spec = {
-              inherit (meta) chart version;
-              interval = "1h";
-              sourceRef = {
-                kind = "HelmRepository";
-                name = "cloudnative-pg";
-              };
-            };
             install.crds = "CreateReplace";
             upgrade.crds = "CreateReplace";
             values = {

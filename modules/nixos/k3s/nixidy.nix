@@ -23,6 +23,7 @@ let
           };
         };
 
+        nixidy.chartsDir = "${inputs.self}/charts";
         nixidy.appOfApps.name = "__argocd";
         nixidy.target.repository = "https://github.com/pranav-sivaraman/flake-inator";
         nixidy.target.branch = "main";
