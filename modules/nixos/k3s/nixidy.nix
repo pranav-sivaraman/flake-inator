@@ -10,7 +10,7 @@ let
   mkEnv =
     pkgs: modules:
     let
-      baseModule = { generators, ... }: {
+      baseModule = { ... }: {
         # Application layout: which nixidy app renders to which repo folder.
         applications = {
           infrastructure = {
@@ -27,23 +27,6 @@ let
         nixidy.appOfApps.name = "__argocd";
         nixidy.target.repository = "https://github.com/pranav-sivaraman/flake-inator";
         nixidy.target.branch = "main";
-        nixidy.applicationImports = [
-          (generators.fromChartCRDModule {
-            name = "flux-operator";
-            chart = (inputs.nixhelm.charts { inherit pkgs; })."controlplaneio-fluxcd"."flux-operator";
-            kindFilter = [ "FluxInstance" ];
-          })
-          (generators.fromChartCRDModule {
-            name = "fluxcd";
-            chart = (inputs.nixhelm.charts { inherit pkgs; })."fluxcd-community"."flux2";
-            kindFilter = [
-              "OCIRepository"
-              "HelmRepository"
-              "Kustomization"
-              "HelmRelease"
-            ];
-          })
-        ];
       };
     in
     inputs.nixidy.lib.mkEnvs {

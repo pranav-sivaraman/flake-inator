@@ -1,5 +1,6 @@
 {
   inputs,
+  self,
   lib,
   config,
   ...
@@ -38,7 +39,8 @@ in
       bootstrap = import ./_bootstrap.nix { inherit pkgs lib; };
 
       fluxOperatorChart =
-        (inputs.nixhelm.charts { inherit pkgs; })."controlplaneio-fluxcd"."flux-operator";
+        (inputs.nixidy.packages.${pkgs.stdenv.hostPlatform.system}.mkChartAttrs "${self}/charts")
+        ."flux-operator";
     in
     {
       config = lib.mkIf isServer {
@@ -139,33 +141,41 @@ in
 
   flake.nixidyModules.flux =
     {
+      charts,
       cluster,
       config,
+      generators,
       lib,
       ...
     }:
     let
-      meta = inputs.nixhelm.chartsMetadata."controlplaneio-fluxcd"."flux-operator";
       hasApps = lib.any (app: app.output.path == "apps" || lib.hasPrefix "apps/" app.output.path) (
         builtins.attrValues config.applications
       );
     in
     {
+      nixidy.applicationImports = [
+        (generators.fromChartCRDModule {
+          name = "flux-operator";
+          chart = charts.flux-operator;
+          kindFilter = [ "FluxInstance" ];
+        })
+        (generators.fromChartCRDModule {
+          name = "fluxcd";
+          chart = charts.flux2;
+          kindFilter = [
+            "OCIRepository"
+            "HelmRepository"
+            "Kustomization"
+            "HelmRelease"
+          ];
+        })
+      ];
+
       applications.infrastructure.resources = {
-        ociRepositories."flux-operator-chart".spec = {
-          interval = "1h";
-          url = "${meta.repo}/${meta.chart}";
-          ref.tag = meta.version;
-        };
-        helmReleases."flux-operator".spec = {
-          releaseName = "flux-operator";
-          targetNamespace = "flux-system";
-          storageNamespace = "flux-system";
-          interval = "1h";
-          chartRef = {
-            kind = "OCIRepository";
-            name = "flux-operator-chart";
-          };
+        helmReleases."flux-operator" = self.lib.mkHelmRelease {
+          chart = charts.flux-operator;
+          namespace = "flux-system";
         };
       };
 
