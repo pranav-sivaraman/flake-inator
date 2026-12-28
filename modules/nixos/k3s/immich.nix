@@ -13,6 +13,12 @@
         output.path = "apps/immich";
 
         resources = {
+          namespaces.${namespace}.metadata.labels = {
+            "pod-security.kubernetes.io/enforce" = "baseline";
+            "pod-security.kubernetes.io/audit" = "restricted";
+            "pod-security.kubernetes.io/warn" = "restricted";
+          };
+
           cnpgClusters.immich-db.spec = {
             instances = 1;
             enableSuperuserAccess = true;

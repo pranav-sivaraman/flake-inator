@@ -39,6 +39,12 @@
             inherit namespace;
           })
           {
+            namespaces.${namespace}.metadata.labels = {
+              "pod-security.kubernetes.io/enforce" = "baseline";
+              "pod-security.kubernetes.io/audit" = "restricted";
+              "pod-security.kubernetes.io/warn" = "restricted";
+            };
+
             persistentVolumeClaims.jellyfin-config.spec = {
               storageClassName = "openebs-zfspv";
               accessModes = [ "ReadWriteOnce" ];
