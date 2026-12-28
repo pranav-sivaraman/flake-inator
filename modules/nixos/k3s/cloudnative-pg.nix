@@ -17,7 +17,11 @@
       ];
 
       applications.infrastructure.resources = {
-        namespaces.${namespace} = { };
+        namespaces.${namespace}.metadata.labels = {
+          "pod-security.kubernetes.io/enforce" = "restricted";
+          "pod-security.kubernetes.io/audit" = "restricted";
+          "pod-security.kubernetes.io/warn" = "restricted";
+        };
 
         helmReleases.cloudnative-pg = self.lib.mkHelmRelease {
           inherit chart namespace;

@@ -52,7 +52,11 @@ _:
         };
 
         resources = {
-          namespaces.gateway = { };
+          namespaces.gateway.metadata.labels = {
+            "pod-security.kubernetes.io/enforce" = "restricted";
+            "pod-security.kubernetes.io/audit" = "restricted";
+            "pod-security.kubernetes.io/warn" = "restricted";
+          };
 
           httpRoutes.redirect-to-https = {
             metadata.namespace = "gateway";

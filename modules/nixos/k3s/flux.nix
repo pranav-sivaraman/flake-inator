@@ -166,6 +166,12 @@ in
       ];
 
       applications.infrastructure.resources = {
+        namespaces.flux-system.metadata.labels = {
+          "pod-security.kubernetes.io/enforce" = "restricted";
+          "pod-security.kubernetes.io/audit" = "restricted";
+          "pod-security.kubernetes.io/warn" = "restricted";
+        };
+
         helmReleases."flux-operator" = self.lib.mkHelmRelease {
           chart = charts.flux-operator;
           namespace = "flux-system";
