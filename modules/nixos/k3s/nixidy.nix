@@ -10,7 +10,7 @@ let
   mkEnv =
     pkgs: modules:
     let
-      baseModule = { ... }: {
+      baseModule = _: {
         # Application layout: which nixidy app renders to which repo folder.
         applications = {
           infrastructure = {
