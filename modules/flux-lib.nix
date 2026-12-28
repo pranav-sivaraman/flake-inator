@@ -7,6 +7,18 @@ let
       ref.tag = chart.version;
     };
   };
+
+  mkHTTPChart = chart: {
+    kind = "HelmChart";
+    spec = {
+      inherit (chart) chart version;
+      interval = lib.mkDefault "1h";
+      sourceRef = {
+        kind = "HelmRepository";
+        name = chart.chart;
+      };
+    };
+  };
 in
 {
   flake.lib.mkHelmRelease =
@@ -19,8 +31,20 @@ in
       metadata.namespace = namespace;
       spec = {
         interval = lib.mkDefault "1h";
-        chart = mkOCIChart chart;
+        chart = if lib.hasPrefix "oci://" chart.repo then mkOCIChart chart else mkHTTPChart chart;
       }
       // spec;
+    };
+
+  flake.lib.mkHTTPRepository =
+    { chart, namespace }:
+    {
+      helmRepositories.${chart.chart} = {
+        metadata.namespace = namespace;
+        spec = {
+          interval = lib.mkDefault "1h";
+          url = chart.repo;
+        };
+      };
     };
 }
