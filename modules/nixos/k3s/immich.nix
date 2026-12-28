@@ -1,7 +1,7 @@
-{ ... }:
+_:
 {
   flake.nixidyModules.immich =
-    { ... }:
+    _:
     let
       host = "photos.praarthana.space";
       namespace = "immich";
@@ -52,10 +52,22 @@
               owner = "app";
               cluster.name = "immich-db";
               extensions = [
-                { name = "vector"; ensure = "present"; }
-                { name = "vchord"; ensure = "present"; }
-                { name = "earthdistance"; ensure = "present"; }
-                { name = "cube"; ensure = "present"; }
+                {
+                  name = "vector";
+                  ensure = "present";
+                }
+                {
+                  name = "vchord";
+                  ensure = "present";
+                }
+                {
+                  name = "earthdistance";
+                  ensure = "present";
+                }
+                {
+                  name = "cube";
+                  ensure = "present";
+                }
               ];
             };
           }

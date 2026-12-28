@@ -1,7 +1,7 @@
-{ ... }:
+_:
 {
   flake.nixidyModules.pocket-id =
-    { ... }:
+    _:
     let
       host = "pocket-id.praarthana.space";
     in

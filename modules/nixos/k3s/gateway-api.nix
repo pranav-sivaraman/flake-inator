@@ -1,7 +1,13 @@
-{ ... }:
+_:
 {
   flake.nixidyModules.gateway-api =
-    { cluster, config, pkgs, generators, ... }:
+    {
+      cluster,
+      config,
+      pkgs,
+      generators,
+      ...
+    }:
     let
       wildcard = config.applications.gateway-tls.resources.certificates.wildcard.spec;
       hostname = builtins.head wildcard.dnsNames;
@@ -38,9 +44,8 @@
         objects = generators.crdObjects gatewayApi;
 
         objectTransforms.protect-gateway-crds = {
-          match = obj:
-            obj.kind == "CustomResourceDefinition"
-            && obj.spec.group == "gateway.networking.k8s.io";
+          match =
+            obj: obj.kind == "CustomResourceDefinition" && obj.spec.group == "gateway.networking.k8s.io";
           update = _: {
             metadata.annotations."kustomize.toolkit.fluxcd.io/prune" = "disabled";
           };

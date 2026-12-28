@@ -10,12 +10,17 @@ let
 in
 {
   flake.lib.mkHelmRelease =
-    { chart, namespace, spec ? { } }:
+    {
+      chart,
+      namespace,
+      spec ? { },
+    }:
     {
       metadata.namespace = namespace;
       spec = {
         interval = lib.mkDefault "1h";
         chart = mkOCIChart chart;
-      } // spec;
+      }
+      // spec;
     };
 }

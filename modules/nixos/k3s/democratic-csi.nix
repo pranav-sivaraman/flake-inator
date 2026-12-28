@@ -86,7 +86,7 @@ in
               interval = "1h";
               sourceRef = {
                 kind = "HelmRepository";
-                name = name;
+                inherit name;
               };
             };
             values = {
@@ -111,8 +111,7 @@ in
                 nfs = {
                   shareHost = storageHost;
                   shareStrategy = "setDatasetProperties";
-                  shareStrategySetDatasetProperties.properties.sharenfs =
-                    "rw,no_subtree_check,no_root_squash";
+                  shareStrategySetDatasetProperties.properties.sharenfs = "rw,no_subtree_check,no_root_squash";
                 };
               };
               controller = {
