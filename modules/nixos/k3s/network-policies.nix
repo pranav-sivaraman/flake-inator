@@ -1,7 +1,7 @@
-{ ... }:
+_:
 {
   flake.nixidyModules.network-policies =
-    { ... }:
+    _:
     {
       applications.infrastructure.resources = {
         # See https://docs.k3s.io/security/hardening-guide#networkpolicies

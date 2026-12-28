@@ -1,7 +1,12 @@
 { inputs, self, ... }:
 {
   flake.modules.nixos.k3s =
-    { config, lib, pkgs, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     let
       isServer = config.services.k3s.role == "server";
 

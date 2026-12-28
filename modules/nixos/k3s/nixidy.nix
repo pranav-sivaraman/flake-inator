@@ -96,6 +96,9 @@ in
     );
 
     flake.lib.security = {
+      # Alpine's built-in "users" group, independent of the pod's runtime GID.
+      alpineUsersGid = 100;
+
       pod = {
         runAsNonRoot = true;
         runAsUser = 1000;

@@ -1,5 +1,4 @@
-_:
-{
+_: {
   flake.nixidyModules.gateway-api =
     {
       cluster,
