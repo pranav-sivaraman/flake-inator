@@ -1,5 +1,38 @@
 {
   "nodes": {
+    "advisory-db": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794910475,
+        "narHash": "sha256-VdBnMPQ8+ufE1p+AFpWaVyntiUA8WmKh/8L7mTVaCco=",
+        "owner": "rustsec",
+        "repo": "advisory-db",
+        "rev": "233155b4025b854c68a4b199c0e32d7fd53291a2",
+        "type": "github"
+      },
+      "original": {
+        "owner": "rustsec",
+        "repo": "advisory-db",
+        "type": "github"
+      }
+    },
+    "bombon": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1792275025,
+        "narHash": "sha256-sSIRYOt7ctKKoFi5Tie0S3dKdad11+HhXthx9wrD5Zo=",
+        "owner": "Kranzes",
+        "repo": "bombon",
+        "rev": "e608e9e6b3c3cf1ac8b5abb951e34412b51720c8",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Kranzes",
+        "ref": "static-linked",
+        "repo": "bombon",
+        "type": "github"
+      }
+    },
     "bun2nix": {
       "inputs": {
         "flake-parts": [
@@ -26,6 +59,21 @@
       "original": {
         "owner": "Mic92",
         "repo": "bun2nix",
+        "type": "github"
+      }
+    },
+    "crane": {
+      "locked": {
+        "lastModified": 1794962885,
+        "narHash": "sha256-zrweT2tXbcWiJMACOhOr2eYFJKVa6g59ouRaZ3BS5Do=",
+        "owner": "ipetkov",
+        "repo": "crane",
+        "rev": "95e62def851e9d650f0eab63cb4f59a3306e20bd",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ipetkov",
+        "repo": "crane",
         "type": "github"
       }
     },
@@ -213,6 +261,32 @@
         "type": "github"
       }
     },
+    "nix-store-csi": {
+      "inputs": {
+        "advisory-db": "advisory-db",
+        "bombon": "bombon",
+        "crane": "crane",
+        "flake-parts": [
+          "flake-parts"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795326323,
+        "narHash": "sha256-BXrxuuy+a71iiniGNIfl8CmxEahNhHI2wMkWHIh92OU=",
+        "owner": "Kranzes",
+        "repo": "nix-store-csi",
+        "rev": "b3241f5e33dd8698ee83e04a4d065dcbf6554dca",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Kranzes",
+        "repo": "nix-store-csi",
+        "type": "github"
+      }
+    },
     "nixidy": {
       "inputs": {
         "flake-utils": "flake-utils",
@@ -319,6 +393,7 @@
         "import-tree": "import-tree",
         "llm-agents": "llm-agents",
         "nix-darwin": "nix-darwin",
+        "nix-store-csi": "nix-store-csi",
         "nixidy": "nixidy",
         "nixpkgs": "nixpkgs",
         "nur": "nur",
