@@ -21,6 +21,8 @@ let
   };
 in
 {
+  # TODO: Share hash-pinned chart artifacts between Flux and offline VM tests.
+  # It currently fetches by version without checking Nix's chartHash.
   flake.lib.mkHelmRelease =
     {
       chart,
