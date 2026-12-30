@@ -121,8 +121,13 @@
                       PAPERLESS_ADMIN_USER = "admin";
                       PAPERLESS_ADMIN_PASSWORD = secretRef "paperless" "admin-password";
 
-                      # Link Pocket ID from My Profile before disabling password login.
                       PAPERLESS_APPS = "allauth.socialaccount.providers.openid_connect";
+                      # To add a user without opening signups, grant them access to the Pocket ID
+                      # client and create their Paperless account with the desired permissions.
+                      # Set both login flags below to false and redeploy. Have them log in locally
+                      # and link Pocket ID under My Profile, then verify SSO before restoring both.
+                      PAPERLESS_DISABLE_REGULAR_LOGIN = "true";
+                      PAPERLESS_REDIRECT_LOGIN_TO_SSO = "true";
                       PAPERLESS_SOCIALACCOUNT_ALLOW_SIGNUPS = "false";
                       OIDC_CLIENT_ID = secretRef "paperless-oidc" "client-id";
                       OIDC_CLIENT_SECRET = secretRef "paperless-oidc" "client-secret";
