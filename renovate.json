@@ -7,6 +7,7 @@
   "minimumReleaseAge": "7 days",
   "minimumReleaseAgeBehaviour": "timestamp-optional",
   "platformAutomerge": false,
+  "prHourlyLimit": 0,
   "automergeStrategy": "squash",
   "nix": {
     "enabled": true
