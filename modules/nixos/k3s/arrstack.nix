@@ -9,17 +9,23 @@
     dataDirs = [
       "torrents/books"
       "torrents/movies"
+      "torrents/movies-uhd"
       "torrents/music"
       "torrents/tv"
+      "torrents/tv-uhd"
       "usenet/incomplete"
       "usenet/complete/books"
       "usenet/complete/movies"
+      "usenet/complete/movies-uhd"
       "usenet/complete/music"
       "usenet/complete/tv"
+      "usenet/complete/tv-uhd"
       "media/books"
       "media/movies"
+      "media/movies-uhd"
       "media/music"
       "media/tv"
+      "media/tv-uhd"
     ];
   };
 

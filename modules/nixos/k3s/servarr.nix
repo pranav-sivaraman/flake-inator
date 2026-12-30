@@ -10,6 +10,7 @@
         name:
         {
           port,
+          image ? name,
           storage ? "5Gi",
           media ? false,
         }:
@@ -41,7 +42,7 @@
                 controllers.${name} = {
                   strategy = "Recreate";
                   containers.${name} = {
-                    image = import "${self}/images/${name}";
+                    image = import "${self}/images/${image}";
                     securityContext = security.container;
                     probes = {
                       startup = {
@@ -88,21 +89,27 @@
             };
           };
         };
+
+      # HD and UHD share the pinned image and /data, but not their config PVCs.
+      mkMediaPair =
+        image: port:
+        lib.genAttrs [ image "${image}-uhd" ] (
+          name:
+          mkServarr name {
+            inherit image port;
+            media = true;
+          }
+        );
     in
     {
-      applications = lib.mapAttrs mkServarr {
-        sonarr = {
-          port = 8989;
-          media = true;
+      applications =
+        mkMediaPair "sonarr" 8989
+        // mkMediaPair "radarr" 7878
+        // {
+          prowlarr = mkServarr "prowlarr" {
+            port = 9696;
+            storage = "2Gi";
+          };
         };
-        radarr = {
-          port = 7878;
-          media = true;
-        };
-        prowlarr = {
-          port = 9696;
-          storage = "2Gi";
-        };
-      };
     };
 }
