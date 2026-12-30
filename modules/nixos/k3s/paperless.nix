@@ -121,6 +121,34 @@
                       PAPERLESS_ADMIN_USER = "admin";
                       PAPERLESS_ADMIN_PASSWORD = secretRef "paperless" "admin-password";
 
+                      # Link Pocket ID from My Profile before disabling password login.
+                      PAPERLESS_APPS = "allauth.socialaccount.providers.openid_connect";
+                      PAPERLESS_SOCIALACCOUNT_ALLOW_SIGNUPS = "false";
+                      OIDC_CLIENT_ID = secretRef "paperless-oidc" "client-id";
+                      OIDC_CLIENT_SECRET = secretRef "paperless-oidc" "client-secret";
+                      PAPERLESS_SOCIALACCOUNT_PROVIDERS = {
+                        # Kubelet expands references only to previously defined env vars.
+                        dependsOn = [
+                          "OIDC_CLIENT_ID"
+                          "OIDC_CLIENT_SECRET"
+                        ];
+                        value = builtins.toJSON {
+                          openid_connect.APPS = [
+                            {
+                              provider_id = "pocket-id";
+                              name = "Pocket ID";
+                              client_id = "$(OIDC_CLIENT_ID)";
+                              secret = "$(OIDC_CLIENT_SECRET)";
+                              settings = {
+                                server_url = "https://pocket-id.praarthana.space";
+                                token_auth_method = "client_secret_basic";
+                                oauth_pkce_enabled = true;
+                              };
+                            }
+                          ];
+                        };
+                      };
+
                       PAPERLESS_DBENGINE = "postgresql";
                       PAPERLESS_DBHOST = "${dbClusterName}-rw";
                       PAPERLESS_DBNAME = "app";
