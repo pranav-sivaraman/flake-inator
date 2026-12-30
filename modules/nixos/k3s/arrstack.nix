@@ -30,7 +30,7 @@
   };
 
   flake.nixidyModules.arrstack =
-    { ... }:
+    _:
     let
       inherit (self.lib.arrstack) namespace dataClaim;
 
