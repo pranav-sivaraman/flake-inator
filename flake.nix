@@ -19,10 +19,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    nix-store-csi.url = "github:Kranzes/nix-store-csi";
-    nix-store-csi.inputs.nixpkgs.follows = "nixpkgs";
-    nix-store-csi.inputs.flake-parts.follows = "flake-parts";
-
     import-tree.url = "github:denful/import-tree";
 
     preservation.url = "github:nix-community/preservation";
