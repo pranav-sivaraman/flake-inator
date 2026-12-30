@@ -9,6 +9,7 @@
         enable = true;
         package = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.pi;
         configDir = "${config.xdg.configHome}/pi/agent";
+        context = ./pi-context.md;
         settings = {
           defaultProvider = "openrouter";
           defaultModel = "deepseek/deepseek-v4.1-flash-1214";
