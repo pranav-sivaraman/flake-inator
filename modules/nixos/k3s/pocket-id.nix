@@ -29,6 +29,39 @@
             };
           };
 
+          k8upPodConfigs.pocket-id.spec.template.spec = {
+            securityContext = self.lib.security.pod;
+            containers = [
+              {
+                name = "k8up";
+                securityContext = self.lib.security.container;
+              }
+            ];
+          };
+
+          k8upSchedules.pocket-id.spec = {
+            backup.schedule = "30 3 * * *";
+            podConfigRef.name = "pocket-id";
+            backend = {
+              repoPasswordSecretRef = {
+                name = "k8up-b2";
+                key = "restic-password";
+              };
+              s3 = {
+                endpoint = "https://s3.us-east-005.backblazeb2.com";
+                bucket = "flake-inator/pocket-id";
+                accessKeyIDSecretRef = {
+                  name = "k8up-b2";
+                  key = "access-key-id";
+                };
+                secretAccessKeySecretRef = {
+                  name = "k8up-b2";
+                  key = "secret-access-key";
+                };
+              };
+            };
+          };
+
           helmReleases.pocket-id = self.lib.mkHelmRelease {
             chart = charts.pocket-id;
             inherit namespace;
@@ -38,6 +71,10 @@
               appUrl = "https://${host}";
               existingSecret = "pocket-id";
               replicaCount = 1;
+              podAnnotations = {
+                "k8up.io/backupcommand" = "/app/pocket-id export --path -";
+                "k8up.io/file-extension" = ".zip";
+              };
               extraEnv = [
                 {
                   name = "DB_CONNECTION_STRING";
