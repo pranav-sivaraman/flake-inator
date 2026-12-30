@@ -69,10 +69,53 @@
             superuser = false;
           };
 
-          persistentVolumeClaims.immich-library.spec = {
-            storageClassName = "zfs-nfs";
-            accessModes = [ "ReadWriteMany" ];
-            resources.requests.storage = "500Gi";
+          persistentVolumeClaims.immich-library = {
+            metadata.annotations = {
+              "k8up.io/backup" = "true";
+              "k8up.io/backup-restic-args" = builtins.toJSON [
+                "--exclude=/data/immich-library/thumbs"
+                "--exclude=/data/immich-library/encoded-video"
+              ];
+            };
+            spec = {
+              storageClassName = "zfs-nfs";
+              accessModes = [ "ReadWriteMany" ];
+              resources.requests.storage = "500Gi";
+            };
+          };
+
+          k8upPodConfigs.immich.spec.template.spec = {
+            securityContext = self.lib.security.pod;
+            containers = [
+              {
+                name = "k8up";
+                securityContext = self.lib.security.container;
+              }
+            ];
+          };
+
+          k8upSchedules.immich.spec = {
+            # Immich writes its daily database dump to the library PVC at 02:00 UTC.
+            backup.schedule = "0 3 * * *";
+            podConfigRef.name = "immich";
+            backend = {
+              repoPasswordSecretRef = {
+                name = "k8up-b2";
+                key = "restic-password";
+              };
+              s3 = {
+                endpoint = "https://s3.us-east-005.backblazeb2.com";
+                bucket = "flake-inator/immich";
+                accessKeyIDSecretRef = {
+                  name = "k8up-b2";
+                  key = "access-key-id";
+                };
+                secretAccessKeySecretRef = {
+                  name = "k8up-b2";
+                  key = "secret-access-key";
+                };
+              };
+            };
           };
 
           helmReleases.immich = self.lib.mkHelmRelease {
