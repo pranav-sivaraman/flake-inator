@@ -3,10 +3,32 @@
   "extends": [
     "config:recommended"
   ],
+  "ignorePresets": ["group:monorepos", "group:recommended"],
+  "minimumReleaseAge": "7 days",
+  "minimumReleaseAgeBehaviour": "timestamp-optional",
   "nix": {
     "enabled": true
   },
-  "lockFileMaintenance": { "enabled": true },
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["before 4am on monday"]
+  },
+  "packageRules": [
+    {
+      "description": "Refresh flake inputs together via weekly lock file maintenance",
+      "matchManagers": ["nix"],
+      "matchDatasources": ["git-refs"],
+      "enabled": false
+    },
+    {
+      "matchFileNames": ["images/immich-*.json"],
+      "groupName": "immich"
+    },
+    {
+      "matchFileNames": ["images/postgresql-*.json"],
+      "groupName": "postgresql"
+    }
+  ],
   "customManagers": [
     {
       "customType": "jsonata",

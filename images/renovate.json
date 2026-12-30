@@ -1,0 +1,5 @@
+{
+  "repository": "docker.io/renovate/renovate",
+  "tag": "45.49.3",
+  "digest": "sha256:cb475323d907789cc149f251593f6dc3ef8c78f472014efbdd8592d637b11994"
+}

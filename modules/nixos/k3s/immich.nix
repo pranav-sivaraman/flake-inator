@@ -144,8 +144,7 @@
 
               immich.persistence.library.existingClaim = "immich-library";
               server.controllers.main.containers.main.image = self.lib.image "immich-server";
-              machine-learning.controllers.main.containers.main.image =
-                self.lib.image "immich-machine-learning";
+              machine-learning.controllers.main.containers.main.image = self.lib.image "immich-machine-learning";
               valkey = {
                 enabled = true;
                 controllers.main.containers.main.image = self.lib.image "valkey";
