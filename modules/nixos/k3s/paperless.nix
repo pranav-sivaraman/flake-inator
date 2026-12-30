@@ -1,13 +1,30 @@
 { self, ... }:
 {
   flake.nixidyModules.paperless =
-    { charts, ... }:
+    { charts, lib, ... }:
     let
       inherit (self.lib) security;
       namespace = "paperless";
       host = "pdfs.praarthana.space";
       dbClusterName = "paperless-db";
       port = 8000;
+      webdavPort = 6065;
+      webdavProbe = {
+        enabled = true;
+        type = "HTTP";
+        path = "/__webdav__/health";
+      };
+      httpsRoute = hostname: name: port: {
+        hostnames = [ hostname ];
+        parentRefs = [
+          {
+            name = "shared";
+            namespace = "gateway";
+            sectionName = "https";
+          }
+        ];
+        rules = [ { backendRefs = [ { inherit name port; } ]; } ];
+      };
 
       claim = storageClassName: accessMode: size: {
         spec = {
@@ -106,7 +123,46 @@
                 };
               };
 
+              # The ES-580W creates an empty file, locks it, then overwrites it with the PDF.
+              # Grant create/read/update on the inbox only, never delete.
+              configMaps.webdav = {
+                includeChecksumInControllers = [ "webdav" ];
+                data."config.yml" = ''
+                  port: ${toString webdavPort}
+                  directory: /data
+                  listing:
+                    enabled: true
+                  users:
+                    - username: scanner
+                      password: "{env}SCANNER_PASSWORD_HASH"
+                      permissions: CRU
+                '';
+              };
+
               controllers = {
+                webdav = {
+                  # WebDAV locks are in memory; don't overlap replicas during upgrades.
+                  strategy = "Recreate";
+                  containers.webdav = {
+                    image = import "${self}/images/webdav";
+                    securityContext = security.container // {
+                      readOnlyRootFilesystem = true;
+                    };
+                    env.SCANNER_PASSWORD_HASH = secretRef "paperless-webdav" "password-hash";
+                    probes = {
+                      readiness = webdavProbe;
+                      liveness = webdavProbe;
+                    };
+                    resources = {
+                      requests = {
+                        cpu = "10m";
+                        memory = "32Mi";
+                      };
+                      limits.memory = "128Mi";
+                    };
+                  };
+                };
+
                 paperless = {
                   strategy = "Recreate";
                   containers.paperless = {
@@ -236,6 +292,10 @@
               };
 
               service = {
+                webdav = {
+                  controller = "webdav";
+                  ports.http.port = webdavPort;
+                };
                 paperless = {
                   controller = "paperless";
                   ports.http = { inherit port; };
@@ -257,7 +317,19 @@
               persistence = {
                 data = paperlessMount "data";
                 media = paperlessMount "media";
-                consume = paperlessMount "consume";
+                consume = lib.recursiveUpdate (paperlessMount "consume") {
+                  advancedMounts.webdav.webdav = [ { path = "/data"; } ];
+                };
+                webdav-config = {
+                  type = "configMap";
+                  identifier = "webdav";
+                  advancedMounts.webdav.webdav = [ { path = "/etc/webdav"; } ];
+                };
+                # Stage PUT bodies outside the directory watched by Paperless.
+                webdav-tmp = {
+                  type = "emptyDir";
+                  advancedMounts.webdav.webdav = [ { path = "/tmp"; } ];
+                };
                 export = paperlessMount "export";
                 valkey = {
                   existingClaim = "paperless-valkey";
@@ -267,26 +339,8 @@
             };
           };
 
-          httpRoutes.paperless.spec = {
-            hostnames = [ host ];
-            parentRefs = [
-              {
-                name = "shared";
-                namespace = "gateway";
-                sectionName = "https";
-              }
-            ];
-            rules = [
-              {
-                backendRefs = [
-                  {
-                    name = "paperless";
-                    inherit port;
-                  }
-                ];
-              }
-            ];
-          };
+          httpRoutes.paperless.spec = httpsRoute host "paperless" port;
+          httpRoutes.paperless-webdav.spec = httpsRoute "scan.praarthana.space" "paperless-webdav" webdavPort;
         };
       };
     };
