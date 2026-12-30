@@ -60,6 +60,12 @@
             writeFileSync("/token/github-token", token, { mode: 0o600 });
           '';
 
+          persistentVolumeClaims.renovate-cache.spec = {
+            storageClassName = "openebs-zfspv-scribble";
+            accessModes = [ "ReadWriteOnce" ];
+            resources.requests.storage = "5Gi";
+          };
+
           namespaces.renovate.metadata.labels = {
             "pod-security.kubernetes.io/enforce" = "restricted";
             "pod-security.kubernetes.io/audit" = "restricted";
@@ -164,7 +170,7 @@
                 volumes = [
                   {
                     name = "work";
-                    emptyDir = { };
+                    persistentVolumeClaim.claimName = "renovate-cache";
                   }
                   {
                     name = "token";
