@@ -16,6 +16,7 @@
           packages = [
             "npm:@earendil-works/pi-voice"
             "npm:pi-web-access"
+            "npm:pi-subagents"
             "git:github.com/koaning/pi-marimo"
             "git:github.com/koaning/pi-viewer@release"
           ];
