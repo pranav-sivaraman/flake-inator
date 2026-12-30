@@ -8,6 +8,36 @@
 - If revisions are requested, update the proposal and wait for approval again.
 - Only apply approved changes.
 
+## Delegation
+
+### Main agent
+
+- Preserve the main context for planning, decision-making,
+  synthesis, and implementation.
+- Delegate information gathering before consuming large or unknown
+  volumes of material. Handle targeted, low-output lookups directly.
+- Use `scout` for local investigations, including codebase exploration,
+  logs, and session histories. Use `researcher` for external research.
+- Give each subagent a distinct objective, relevant user requirements,
+  constraints, and expected output. Do not assume access to the
+  conversation history.
+- Run independent investigations in parallel.
+- Do not repeat delegated work. Wait when no independent work remains.
+- Assess summaries against [Research and evidence](#research-and-evidence).
+  Return gaps to the responsible subagent rather than loading full reports.
+- Use a fresh-context `reviewer` to evaluate substantial plans and
+  proposed changes against the user's requirements and
+  [Engineering principles](#engineering-principles).
+- Check the unfiltered agent list before concluding an agent is unavailable.
+
+### Subagents
+
+- Follow the shared instructions in this document.
+- Stay within the assigned scope. Do not delegate further.
+- Remain read-only unless the user explicitly authorizes otherwise.
+- Return concise findings, supporting references, and uncertainties.
+  Omit raw output and intermediate investigation steps.
+
 ## Communication and scope
 
 - Keep responses concise and answer the question directly.

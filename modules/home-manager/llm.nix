@@ -10,9 +10,11 @@
         package = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.pi;
         configDir = "${config.xdg.configHome}/pi/agent";
         context = ./pi-context.md;
-        settings = {
-          defaultProvider = "openrouter";
-          defaultModel = "deepseek/deepseek-v4.1-flash-1214";
+        settings = rec {
+          defaultProvider = "opencode-go";
+          defaultModel = "deepseek-v4.1-flash";
+          subagents.defaultModel = "${defaultProvider}/${defaultModel}";
+          subagents.defaultInheritGlobalContext = true;
           packages = [
             "npm:@earendil-works/pi-voice"
             "npm:pi-web-access"
