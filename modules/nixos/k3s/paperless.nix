@@ -101,6 +101,39 @@
             ];
           };
 
+          k8upPodConfigs.paperless.spec.template.spec = {
+            securityContext = security.pod;
+            containers = [
+              {
+                name = "k8up";
+                securityContext = security.container;
+              }
+            ];
+          };
+
+          k8upSchedules.paperless.spec = {
+            backup.schedule = "0 4 * * *"; # 04:00 UTC
+            podConfigRef.name = "paperless";
+            backend = {
+              repoPasswordSecretRef = {
+                name = "k8up-b2";
+                key = "restic-password";
+              };
+              s3 = {
+                endpoint = "https://s3.us-east-005.backblazeb2.com";
+                bucket = "flake-inator/paperless";
+                accessKeyIDSecretRef = {
+                  name = "k8up-b2";
+                  key = "access-key-id";
+                };
+                secretAccessKeySecretRef = {
+                  name = "k8up-b2";
+                  key = "secret-access-key";
+                };
+              };
+            };
+          };
+
           helmReleases.paperless = self.lib.mkHelmRelease {
             chart = charts.app-template;
             inherit namespace;
@@ -165,6 +198,21 @@
 
                 paperless = {
                   strategy = "Recreate";
+                  pod.annotations = {
+                    # Keep --delete scoped to the incremental backup, not manual exports.
+                    # K8up captures stdout, so only emit tar data after a successful export.
+                    "k8up.io/backupcommand" = lib.trim ''
+                      flock -n /tmp/paperless-k8up.lock sh -ec '
+                        umask 077
+                        dir=/usr/src/paperless/export/k8up
+                        mkdir -p "$dir"
+                        document_exporter "$dir" --delete --no-progress-bar >&2
+                        test -s "$dir/manifest.json"
+                        exec tar -C "$dir" --sort=name -cf - .
+                      '
+                    '';
+                    "k8up.io/file-extension" = ".tar";
+                  };
                   containers.paperless = {
                     image = import "${self}/images/paperless-ngx";
                     securityContext = security.container;
