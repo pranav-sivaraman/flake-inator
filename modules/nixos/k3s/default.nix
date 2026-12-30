@@ -128,7 +128,6 @@
         inputs.preservation.nixosModules.preservation
         self.modules.nixos.k3s-cilium
         self.modules.nixos.k3s-flux
-        self.modules.nixos.k3s-nix-store-csi
         self.modules.nixos.k3s-openebs-zfs
         inputs.sops-nix.nixosModules.sops
       ];
