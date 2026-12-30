@@ -42,7 +42,6 @@
                     args = [
                       "--platform=github"
                       "--autodiscover=false"
-                      "--dry-run=full" # Remove after checking the first run's logs.
                       "pranav-sivaraman/flake-inator"
                     ];
                     env = [

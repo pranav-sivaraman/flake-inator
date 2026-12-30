@@ -6,11 +6,14 @@
   "ignorePresets": ["group:monorepos", "group:recommended"],
   "minimumReleaseAge": "7 days",
   "minimumReleaseAgeBehaviour": "timestamp-optional",
+  "platformAutomerge": false,
+  "automergeStrategy": "squash",
   "nix": {
     "enabled": true
   },
   "lockFileMaintenance": {
     "enabled": true,
+    "automerge": true,
     "schedule": ["before 4am on monday"]
   },
   "packageRules": [
@@ -21,12 +24,23 @@
       "enabled": false
     },
     {
+      "matchDatasources": ["docker"],
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "automerge": true
+    },
+    {
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "automerge": true
+    },
+    {
       "matchFileNames": ["images/immich-*.json"],
       "groupName": "immich"
     },
     {
       "matchFileNames": ["images/postgresql-*.json"],
-      "groupName": "postgresql"
+      "groupName": "postgresql",
+      "automerge": false
     }
   ],
   "customManagers": [
