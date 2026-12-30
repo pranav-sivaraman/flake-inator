@@ -1,5 +1,5 @@
 {
   "repository": "ghcr.io/cloudnative-pg/postgresql",
   "tag": "19.0-standard-trixie",
-  "digest": "sha256:3cf030e4f55fe5cc8f1ca8b8cd8ae0de8f6a3e532500a6d6e4c13131e99f559c"
+  "digest": "sha256:d4d779d419b39affea1877ef054e387c2738eef11e22d87ef8f0658b9fa48cf0"
 }
