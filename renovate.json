@@ -30,8 +30,11 @@
       "automerge": true
     },
     {
+      "description": "Weekly non-major GitHub Actions updates and lockfile refresh",
       "matchManagers": ["github-actions"],
       "matchUpdateTypes": ["minor", "patch", "digest"],
+      "groupName": "github-actions",
+      "schedule": ["before 4am on monday"],
       "automerge": true
     },
     {
