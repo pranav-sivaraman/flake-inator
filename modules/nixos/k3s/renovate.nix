@@ -136,7 +136,7 @@
                     ];
                     args = [
                       ''
-                        export RENOVATE_TOKEN="$(</var/run/secrets/renovate/token)"
+                        export RENOVATE_TOKEN="$(</var/run/secrets/renovate/github-token)"
                         exec /usr/local/sbin/renovate-entrypoint.sh \
                           --platform=github \
                           --autodiscover=false \
