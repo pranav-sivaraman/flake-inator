@@ -57,6 +57,9 @@
 
           # One RWX dataset for downloads + library so hardlinks and atomic
           # moves work across apps. Grows in place via volume expansion.
+          # TODO: Revisit zrepl retention for media-data. Snapshots keep deleted
+          # downloads and media outside the PVC's refquota. Consider a separate
+          # non-snapshotted NFS storage class rather than hardcoding a PVC UUID.
           persistentVolumeClaims.${dataClaim} = {
             metadata.annotations = preventPrune;
             spec = {
