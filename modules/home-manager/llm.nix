@@ -15,6 +15,7 @@
           defaultModel = "deepseek/deepseek-v4.1-flash-1214";
           packages = [
             "npm:@earendil-works/pi-voice"
+            "npm:pi-web-access"
             "git:github.com/koaning/pi-marimo"
             "git:github.com/koaning/pi-viewer@release"
           ];
