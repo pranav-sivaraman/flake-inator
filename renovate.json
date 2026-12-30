@@ -1,13 +1,12 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "config:recommended"
-  ],
+  "extends": ["config:recommended"],
   "ignorePresets": ["group:monorepos", "group:recommended"],
   "minimumReleaseAge": "7 days",
   "minimumReleaseAgeBehaviour": "timestamp-optional",
   "platformAutomerge": false,
   "prHourlyLimit": 0,
+  "prConcurrentLimit": 0,
   "automergeStrategy": "squash",
   "nix": {
     "enabled": true

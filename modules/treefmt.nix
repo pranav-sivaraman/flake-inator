@@ -11,7 +11,9 @@
         shfmt.enable = true;
         yamlfmt.enable = true;
         zizmor.enable = true;
+        prettier.enable = true;
       };
+
     };
   };
 }
