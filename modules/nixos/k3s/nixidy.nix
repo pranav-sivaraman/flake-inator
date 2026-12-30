@@ -7,6 +7,8 @@
 let
   prodModules = builtins.attrValues config.flake.nixidyModules;
 
+  loadImage = name: builtins.fromJSON (builtins.readFile "${inputs.self}/images/${name}.json");
+
   mkEnv =
     pkgs: modules:
     let
@@ -95,11 +97,13 @@ in
       system: mkEnv inputs.nixpkgs.legacyPackages.${system} prodModules
     );
 
+    flake.lib.image = loadImage;
+
     # Some charts only accept repository:tag, without a separate digest field.
     flake.lib.imageWithDigestTag =
       name:
       let
-        image = import "${inputs.self}/images/${name}";
+        image = loadImage name;
       in
       {
         inherit (image) repository;

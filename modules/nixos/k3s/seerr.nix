@@ -38,7 +38,7 @@
               controllers.seerr = {
                 strategy = "Recreate";
                 containers.seerr = {
-                  image = import "${self}/images/seerr";
+                  image = self.lib.image "seerr";
                   securityContext = security.container;
                   probes = {
                     startup = {

@@ -6,5 +6,18 @@
   "nix": {
     "enabled": true
   },
-  "lockFileMaintenance": { "enabled": true }
+  "lockFileMaintenance": { "enabled": true },
+  "customManagers": [
+    {
+      "customType": "jsonata",
+      "description": "Update container image tags and digests in images/*.json",
+      "fileFormat": "json",
+      "managerFilePatterns": ["/^images\\/[^/]+\\.json$/"],
+      "matchStrings": [
+        "{ \"depName\": repository, \"currentValue\": tag, \"currentDigest\": digest }"
+      ],
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "docker"
+    }
+  ]
 }

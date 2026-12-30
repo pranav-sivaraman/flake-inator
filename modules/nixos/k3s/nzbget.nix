@@ -41,7 +41,7 @@
               controllers.nzbget = {
                 strategy = "Recreate";
                 containers.nzbget = {
-                  image = import "${self}/images/nzbget";
+                  image = self.lib.image "nzbget";
                   securityContext = security.container;
                   env = {
                     # Match the image account so the non-root entrypoint skips usermod/groupmod.

@@ -42,7 +42,7 @@
                 controllers.${name} = {
                   strategy = "Recreate";
                   containers.${name} = {
-                    image = import "${self}/images/${image}";
+                    image = self.lib.image image;
                     securityContext = security.container;
                     probes = {
                       startup = {

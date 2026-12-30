@@ -143,12 +143,12 @@
               };
 
               immich.persistence.library.existingClaim = "immich-library";
-              server.controllers.main.containers.main.image = import "${self}/images/immich-server";
+              server.controllers.main.containers.main.image = self.lib.image "immich-server";
               machine-learning.controllers.main.containers.main.image =
-                import "${self}/images/immich-machine-learning";
+                self.lib.image "immich-machine-learning";
               valkey = {
                 enabled = true;
-                controllers.main.containers.main.image = import "${self}/images/valkey";
+                controllers.main.containers.main.image = self.lib.image "valkey";
               };
             };
           };

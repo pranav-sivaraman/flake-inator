@@ -177,7 +177,7 @@
                   # WebDAV locks are in memory; don't overlap replicas during upgrades.
                   strategy = "Recreate";
                   containers.webdav = {
-                    image = import "${self}/images/webdav";
+                    image = self.lib.image "webdav";
                     securityContext = security.container // {
                       readOnlyRootFilesystem = true;
                     };
@@ -214,7 +214,7 @@
                     "k8up.io/file-extension" = ".tar";
                   };
                   containers.paperless = {
-                    image = import "${self}/images/paperless-ngx";
+                    image = self.lib.image "paperless-ngx";
                     securityContext = security.container;
                     inherit probes;
                     env = {
@@ -287,7 +287,7 @@
                 valkey = {
                   strategy = "Recreate";
                   containers.valkey = {
-                    image = import "${self}/images/valkey";
+                    image = self.lib.image "valkey";
                     securityContext = security.container;
                     inherit probes;
                     resources = {
@@ -301,7 +301,7 @@
                 };
 
                 tika.containers.tika = {
-                  image = import "${self}/images/tika";
+                  image = self.lib.image "tika";
                   securityContext = security.container // {
                     runAsUser = 35002;
                     runAsGroup = 35002;
@@ -317,7 +317,7 @@
                 };
 
                 gotenberg.containers.gotenberg = {
-                  image = import "${self}/images/gotenberg";
+                  image = self.lib.image "gotenberg";
                   securityContext = security.container // {
                     runAsUser = 1001;
                     runAsGroup = 1001;
