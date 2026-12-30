@@ -9,6 +9,7 @@ _: {
         fluxcd
         kubectl
         k9s
+        renovate
       ];
     };
   };
