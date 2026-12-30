@@ -2,8 +2,7 @@
   description = "Behold my flake-inator!";
 
   inputs = {
-    # Return to nixos-unstable once it includes https://github.com/NixOS/nixpkgs/pull/605193
-    nixpkgs.url = "github:pranav-sivaraman/nixpkgs/push-uumrvxlzpmqy";
+    nixpkgs.url = "https://flakehub.com/f/DeterminateSystems/nixpkgs-weekly/0.1";
 
     # Remove with modules/nixos/systemd.nix once nixpkgs ships systemd >= 262.3.
     systemd-entry-token-fix = {

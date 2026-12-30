@@ -237,18 +237,16 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1797798401,
-        "narHash": "sha256-GftOkeC9tikMpEUVqHbzMA9g3sj6Mv+qy7lcM7rYrJY=",
-        "owner": "pranav-sivaraman",
-        "repo": "nixpkgs",
-        "rev": "78f4b15f5b99d13e084d431b92b3b74777331c1d",
-        "type": "github"
+        "lastModified": 1797460341,
+        "narHash": "sha256-NxW4dvb9hbBje56jymYsBWiG0ychvcbDJknuLDnO7zE=",
+        "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
+        "revCount": 1143916,
+        "type": "tarball",
+        "url": "https://api.flakehub.com/f/pinned/DeterminateSystems/nixpkgs-weekly/0.1.1143916%2Brev-23bf3288d87fd6d46b0f2ef6e7050b770839f5d6/01a2c04e-c3b5-7761-8044-346fad621522/source.tar.gz"
       },
       "original": {
-        "owner": "pranav-sivaraman",
-        "ref": "push-uumrvxlzpmqy",
-        "repo": "nixpkgs",
-        "type": "github"
+        "type": "tarball",
+        "url": "https://flakehub.com/f/DeterminateSystems/nixpkgs-weekly/0.1"
       }
     },
     "nur": {
