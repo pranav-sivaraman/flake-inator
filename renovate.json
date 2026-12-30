@@ -4,7 +4,6 @@
   "ignorePresets": ["group:monorepos", "group:recommended"],
   "minimumReleaseAge": "7 days",
   "minimumReleaseAgeBehaviour": "timestamp-optional",
-  "platformAutomerge": false,
   "prHourlyLimit": 0,
   "prConcurrentLimit": 0,
   "labels": ["dependencies"],
