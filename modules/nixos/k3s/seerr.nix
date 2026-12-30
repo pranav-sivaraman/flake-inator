@@ -38,10 +38,7 @@
               controllers.seerr = {
                 strategy = "Recreate";
                 containers.seerr = {
-                  image = {
-                    repository = "ghcr.io/seerr-team/seerr";
-                    tag = "v3.5.2";
-                  };
+                  image = import "${self}/images/seerr";
                   securityContext = security.container;
                   probes = {
                     startup = {

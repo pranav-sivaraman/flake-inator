@@ -34,6 +34,7 @@
               inherit namespace;
 
               spec.values = {
+                image = self.lib.imageWithDigestTag "jellyfin";
                 podSecurityContext = self.lib.security.pod;
                 securityContext = self.lib.security.container;
 
@@ -77,7 +78,7 @@
                 extraInitContainers = [
                   {
                     name = "init-data-dirs";
-                    image = "docker.io/library/busybox:1.37";
+                    image = self.lib.imageRef "busybox";
                     securityContext = self.lib.security.container;
                     command = [
                       "sh"

@@ -26,7 +26,7 @@
               size = "10Gi";
               storageClass = "openebs-zfspv";
             };
-            imageName = "ghcr.io/cloudnative-pg/postgresql:19.0-standard-trixie";
+            imageName = self.lib.imageRef "postgresql-standard";
             postgresql = {
               shared_preload_libraries = [ "vchord.so" ];
               extensions = [
@@ -100,7 +100,13 @@
               };
 
               immich.persistence.library.existingClaim = "immich-library";
-              valkey.enabled = true;
+              server.controllers.main.containers.main.image = import "${self}/images/immich-server";
+              machine-learning.controllers.main.containers.main.image =
+                import "${self}/images/immich-machine-learning";
+              valkey = {
+                enabled = true;
+                controllers.main.containers.main.image = import "${self}/images/valkey";
+              };
             };
           };
 

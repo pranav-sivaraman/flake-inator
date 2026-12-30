@@ -1,0 +1,5 @@
+{
+  repository = "ghcr.io/immich-app/immich-server";
+  tag = "v4.0.0";
+  digest = "sha256:88829492f94adbfd74200408039fb0be870ebeff1c374976a55a8bfdc7f90ed0";
+}

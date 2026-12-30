@@ -22,6 +22,7 @@
 
           cnpgClusters.${dbClusterName}.spec = {
             instances = 1;
+            imageName = self.lib.imageRef "postgresql-system";
             storage = {
               size = "5Gi";
               storageClass = "openebs-zfspv";
@@ -33,6 +34,7 @@
             inherit namespace;
 
             spec.values = {
+              image = self.lib.imageWithDigestTag "pocket-id";
               appUrl = "https://${host}";
               existingSecret = "pocket-id";
               replicaCount = 1;

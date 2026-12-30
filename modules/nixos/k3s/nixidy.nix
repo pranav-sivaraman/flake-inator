@@ -95,6 +95,24 @@ in
       system: mkEnv inputs.nixpkgs.legacyPackages.${system} prodModules
     );
 
+    # Some charts only accept repository:tag, without a separate digest field.
+    flake.lib.imageWithDigestTag =
+      name:
+      let
+        image = import "${inputs.self}/images/${name}";
+      in
+      {
+        inherit (image) repository;
+        tag = "${image.tag}@${image.digest}";
+      };
+
+    flake.lib.imageRef =
+      name:
+      let
+        image = inputs.self.lib.imageWithDigestTag name;
+      in
+      "${image.repository}:${image.tag}";
+
     flake.lib.security = {
       # Alpine's built-in "users" group, independent of the pod's runtime GID.
       alpineUsersGid = 100;
