@@ -10,7 +10,6 @@
         name:
         {
           port,
-          tag,
           storage ? "5Gi",
           media ? false,
         }:
@@ -42,11 +41,7 @@
                 controllers.${name} = {
                   strategy = "Recreate";
                   containers.${name} = {
-                    # TODO: Consider building these images from Nixpkgs instead.
-                    image = {
-                      repository = "ghcr.io/home-operations/${name}";
-                      inherit tag;
-                    };
+                    image = import "${self}/images/${name}";
                     securityContext = security.container;
                     probes = {
                       startup = {
@@ -98,17 +93,14 @@
       applications = lib.mapAttrs mkServarr {
         sonarr = {
           port = 8989;
-          tag = "4.0.20.3012";
           media = true;
         };
         radarr = {
           port = 7878;
-          tag = "7.1.2.11103";
           media = true;
         };
         prowlarr = {
           port = 9696;
-          tag = "3.2.1.5871";
           storage = "2Gi";
         };
       };
