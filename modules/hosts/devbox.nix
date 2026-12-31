@@ -12,11 +12,9 @@
       self.modules.nixos.psivaram
 
       (
-        { config, lib, ... }:
+        { lib, ... }:
         let
           user = self.lib.primaryUser;
-          guestUid = 1000;
-          guestGid = config.users.groups.users.gid;
         in
         {
           networking.hostName = "devbox";
@@ -31,8 +29,19 @@
           nix.gc.automatic = false;
 
           security.sudo.wheelNeedsPassword = false;
+
+          # Match the macOS host UID so the 9p share is directly writable
+          # without bindfs. NixOS forbids isNormalUser for UIDs below 1000,
+          # so opt out of the normal-user defaults and set them explicitly.
           users.users.${user.name} = {
-            uid = guestUid;
+            uid = user.darwinUid;
+            isNormalUser = false;
+            isSystemUser = true;
+            group = "users";
+            home = "/home/${user.name}";
+            createHome = true;
+            useDefaultShell = true;
+            autoSubUidGidRange = true;
             # Keep the Rex user service (and its sessions) running at boot and
             # after logout.
             linger = true;
@@ -99,7 +108,7 @@
               {
                 tag = "work";
                 source = "${user.darwinHome}/work";
-                mountPoint = "/mnt/host-work";
+                mountPoint = "/work";
                 readOnly = false;
                 proto = "9p";
                 securityModel = "none";
@@ -131,22 +140,23 @@
             ];
           };
 
-          programs.fuse.enable = true;
-          boot.kernelModules = [ "fuse" ];
+          # microvm.nix hardcodes msize=65536 for all 9p shares.
+          # Use the virtio-9p client maximum (4096 * (128 - 3)).
+          # Remove once microvm.nix exposes per-share 9p mount options.
+          fileSystems."/work".options = lib.mkForce [
+            "trans=virtio"
+            "version=9p2000.L"
+            "msize=512000"
+            "x-systemd.after=systemd-modules-load.service"
+          ];
 
-          # TODO: Benchmark bindfs overhead with real workloads. If it is
-          # significant, keep build outputs and caches on the VM disk and
-          # revisit a backend with native UID/GID translation (virtiofs on
-          # Linux or vfkit once read-only sharing is supported).
-          fileSystems."/work" = {
-            device = "/mnt/host-work";
-            fsType = "fuse.bindfs";
-            depends = [ "/mnt/host-work" ];
-            options = [
-              "map=${toString user.darwinUid}/${toString guestUid}:@${toString user.darwinGid}/@${toString guestGid}"
-              "allow_other"
-            ];
-          };
+          fileSystems."/nix/.ro-store".options = lib.mkForce [
+            "x-initrd.mount"
+            "trans=virtio"
+            "version=9p2000.L"
+            "msize=512000"
+            "x-systemd.after=systemd-modules-load.service"
+          ];
 
           # Avoid pulling documentation into the VM closure.
           documentation.enable = lib.mkDefault false;

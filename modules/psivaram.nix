@@ -29,7 +29,7 @@ in
       config = lib.mkMerge [
         {
           users.users.psivaram = {
-            isNormalUser = true;
+            isNormalUser = lib.mkDefault true;
             extraGroups = [ "wheel" ];
             description = "psivaram";
             openssh.authorizedKeys.keys = sshKeys;
