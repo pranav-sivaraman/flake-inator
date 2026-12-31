@@ -1,4 +1,4 @@
-{ inputs, ... }: {
+_: {
   flake.modules.nixos.openssh =
     {
       config,
@@ -9,6 +9,8 @@
     let
       cfg = config.services.openssh;
       keyDir = "/var/lib/openssh";
+
+      hostPersistenceAvailable = options ? disko.devices && options ? preservation;
 
       hostKeys = map (
         key:
@@ -24,35 +26,41 @@
       ]) hostKeys;
     in
     {
-      imports = [ inputs.preservation.nixosModules.preservation ];
+      config = lib.mkMerge [
+        {
+          services.openssh.enable = lib.mkDefault true;
 
-      services.openssh.enable = lib.mkDefault true;
+          services.openssh.settings = {
+            PasswordAuthentication = false;
+            KbdInteractiveAuthentication = false;
+            PermitRootLogin = "prohibit-password";
+          };
+        }
 
-      # OpenSSH host keys live outside the rolled-back root.
-      disko.devices.zpool.rpool.datasets."safe/persist/openssh" = lib.mkIf cfg.enable {
-        type = "zfs_fs";
-        mountpoint = keyDir;
-      };
+        (lib.optionalAttrs hostPersistenceAvailable {
+          # OpenSSH host keys live outside the rolled-back root.
+          disko.devices.zpool.rpool.datasets."safe/persist/openssh" =
+            lib.mkIf (config.preservation.enable && cfg.enable)
+              {
+                type = "zfs_fs";
+                mountpoint = keyDir;
+              };
 
-      services.openssh.settings = {
-        PasswordAuthentication = false;
-        KbdInteractiveAuthentication = false;
-        PermitRootLogin = "prohibit-password";
-      };
+          services.openssh.hostKeys = lib.mkIf config.preservation.enable (lib.mkDefault hostKeys);
 
-      services.openssh.hostKeys = lib.mkDefault hostKeys;
-
-      # Bake compatibility links into read-only /etc only for the relocated defaults.
-      environment.etc = lib.mkIf (cfg.enable && cfg.hostKeys == hostKeys) (
-        lib.listToAttrs (
-          map (
-            path:
-            lib.nameValuePair "ssh/${baseNameOf path}" {
-              source = path;
-              mode = "direct-symlink";
-            }
-          ) keyFiles
-        )
-      );
+          # Bake compatibility links into read-only /etc only for the relocated defaults.
+          environment.etc = lib.mkIf (config.preservation.enable && cfg.enable && cfg.hostKeys == hostKeys) (
+            lib.listToAttrs (
+              map (
+                path:
+                lib.nameValuePair "ssh/${baseNameOf path}" {
+                  source = path;
+                  mode = "direct-symlink";
+                }
+              ) keyFiles
+            )
+          );
+        })
+      ];
     };
 }

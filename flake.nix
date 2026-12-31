@@ -13,10 +13,8 @@
     flake-parts.url = "github:hercules-ci/flake-parts";
     flake-parts.inputs.nixpkgs-lib.follows = "nixpkgs";
 
-    nixidy = {
-      url = "github:arnarg/nixidy";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    nixidy.url = "github:arnarg/nixidy";
+    nixidy.inputs.nixpkgs.follows = "nixpkgs";
 
     import-tree.url = "github:denful/import-tree";
 
@@ -38,20 +36,28 @@
       url = "github:rose-pine/fish";
       flake = false;
     };
+
     llm-agents.url = "github:numtide/llm-agents.nix";
     llm-agents.inputs.flake-parts.follows = "flake-parts";
     llm-agents.inputs.nixpkgs.follows = "nixpkgs";
+
     rose-pine-btop.url = "github:rose-pine/btop";
     rose-pine-btop.flake = false;
     rose-pine-tmtheme.url = "github:rose-pine/tm-theme";
     rose-pine-tmtheme.flake = false;
+
     nvf.url = "github:notashelf/nvf";
     nvf.inputs.nixpkgs.follows = "nixpkgs";
+
     nur.url = "github:nix-community/NUR";
     nur.inputs.flake-parts.follows = "flake-parts";
     nur.inputs.nixpkgs.follows = "nixpkgs";
+
     nix-darwin.url = "github:nix-darwin/nix-darwin";
     nix-darwin.inputs.nixpkgs.follows = "nixpkgs";
+
+    microvm.url = "github:microvm-nix/microvm.nix";
+    microvm.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs = inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; } (inputs.import-tree ./modules);

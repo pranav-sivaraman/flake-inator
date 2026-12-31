@@ -1,13 +1,13 @@
 let
-  sharedNixConfig = { config, ... }: {
-    enable = true;
-    channel.enable = false;
+  sharedNixConfig = { config, lib, ... }: {
+    enable = lib.mkDefault true;
+    channel.enable = lib.mkDefault false;
     gc = {
-      automatic = true;
-      options = "--delete-older-than 30d";
+      automatic = lib.mkDefault true;
+      options = lib.mkDefault "--delete-older-than 30d";
     };
-    optimise.automatic = config.nix.enable;
-    settings.experimental-features = [
+    optimise.automatic = lib.mkDefault config.nix.enable;
+    settings.experimental-features = lib.mkDefault [
       "nix-command"
       "flakes"
       "ca-derivations"
@@ -15,12 +15,12 @@ let
   };
 in
 {
-  flake.modules.nixos.nix = { config, ... }: {
+  flake.modules.nixos.nix = { config, lib, ... }: {
     nixpkgs.config = {
       allowUnfree = true;
       permittedInsecurePackages = [ "firefox-esr-140-bin-unwrapped-140.17.0esr" ];
     };
-    nix = sharedNixConfig { inherit config; } // {
+    nix = sharedNixConfig { inherit config lib; } // {
       gc.dates = "weekly";
     };
   };

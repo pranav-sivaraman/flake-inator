@@ -1,35 +1,64 @@
-{ inputs, self, ... }: {
+{ self, ... }:
+let
+  sshKeys = [
+    "sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAIBm/NvZHRsOINhjseCZ7aI2DbpaNPyZjw+eXPXpSRvlqAAAAEnNzaDphdXRoZW50aWNhdGlvbg=="
+    "sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAIHiGaA36EZ/k/prPZpZwDN2e85UCTkmlCSmk1StomRqhAAAAEnNzaDphdXRoZW50aWNhdGlvbg=="
+  ];
+in
+{
+  flake.lib.primaryUser = {
+    name = "psivaram";
+    darwinHome = "/Users/psivaram";
+    darwinUid = 501;
+    darwinGid = 20;
+    inherit sshKeys;
+  };
+
   flake.modules.nixos.psivaram =
-    { config, ... }:
+    {
+      config,
+      lib,
+      options,
+      ...
+    }:
     let
-      sshKeys = [
-        "sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAIBm/NvZHRsOINhjseCZ7aI2DbpaNPyZjw+eXPXpSRvlqAAAAEnNzaDphdXRoZW50aWNhdGlvbg=="
-        "sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAIHiGaA36EZ/k/prPZpZwDN2e85UCTkmlCSmk1StomRqhAAAAEnNzaDphdXRoZW50aWNhdGlvbg=="
-      ];
+      sopsPresent = options ? sops.secrets;
+      homeManagerPresent = options ? home-manager;
     in
     {
-      imports = [ inputs.sops-nix.nixosModules.sops ];
+      config = lib.mkMerge [
+        {
+          users.users.psivaram = {
+            isNormalUser = true;
+            extraGroups = [ "wheel" ];
+            description = "psivaram";
+            openssh.authorizedKeys.keys = sshKeys;
+          }
+          // lib.optionalAttrs sopsPresent {
+            hashedPasswordFile = config.sops.secrets."users/psivaram/hashedPassword".path;
+          };
 
-      sops.secrets."users/psivaram/hashedPassword".neededForUsers = true;
+          users.users.root.openssh.authorizedKeys.keys = sshKeys;
+          boot.initrd.network.ssh.authorizedKeys = sshKeys;
+        }
 
-      users.users.psivaram = {
-        isNormalUser = true;
-        extraGroups = [ "wheel" ];
-        description = "psivaram";
-        hashedPasswordFile = config.sops.secrets."users/psivaram/hashedPassword".path;
-        openssh.authorizedKeys.keys = sshKeys;
-      };
+        (lib.optionalAttrs sopsPresent {
+          sops.secrets."users/psivaram/hashedPassword".neededForUsers = true;
+        })
 
-      users.users.root.openssh.authorizedKeys.keys = sshKeys;
-
-      boot.initrd.network.ssh.authorizedKeys = sshKeys;
-
-      home-manager.users.psivaram.imports = [ self.modules.homeManager.default ];
+        (lib.optionalAttrs homeManagerPresent {
+          home-manager.users.psivaram.imports = [
+            self.modules.homeManager.default
+          ];
+        })
+      ];
     };
 
   flake.modules.darwin.psivaram = {
-    system.primaryUser = "psivaram";
-    users.users.psivaram.home = "/Users/psivaram";
-    home-manager.users.psivaram.imports = [ self.modules.homeManager.default ];
+    system.primaryUser = self.lib.primaryUser.name;
+    users.users.${self.lib.primaryUser.name}.home = self.lib.primaryUser.darwinHome;
+    home-manager.users.${self.lib.primaryUser.name}.imports = [
+      self.modules.homeManager.default
+    ];
   };
 }
