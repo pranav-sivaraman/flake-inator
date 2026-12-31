@@ -31,7 +31,39 @@
           nix.gc.automatic = false;
 
           security.sudo.wheelNeedsPassword = false;
-          users.users.${user.name}.uid = guestUid;
+          users.users.${user.name} = {
+            uid = guestUid;
+            # Keep the Rex user service (and its sessions) running at boot and
+            # after logout.
+            linger = true;
+          };
+
+          home-manager.users.${user.name} =
+            { pkgs, ... }:
+            let
+              # The Rex release tarball has no top-level directory, so upstream
+              # sets sourceRoot = ".". In Determinate's Native Linux Builder the
+              # build root also holds builder.json and is owned by root, while
+              # the build runs as nixbld, so unpackPhase's chmod on "." fails with
+              # EPERM. Unpack into a subdirectory owned by the build user.
+              rex = inputs.rex.packages.${pkgs.stdenv.hostPlatform.system}.rex.overrideAttrs (_old: {
+                sourceRoot = "rex-src";
+                unpackPhase = ''
+                  runHook preUnpack
+                  mkdir -p rex-src
+                  tar xf "$src" -C rex-src --mode=+w --warning=no-timestamp
+                  runHook postUnpack
+                '';
+              });
+            in
+            {
+              imports = [ inputs.rex.homeManagerModules.default ];
+
+              # Installs the CLI and the fish completions from this package; the
+              # Rex service defaults to it via programs.rex.package.
+              programs.rex.package = rex;
+              services.rex.enable = true;
+            };
 
           microvm = {
             # TODO: Revisit the vfkit backend when microvm.nix can enforce
