@@ -56,6 +56,11 @@ in
         enable = true;
         nix-direnv.enable = true;
         silent = true;
+        stdlib = ''
+          direnv_layout_dir() {
+            echo "$PWD/.direnv/$(uname -s)-$(uname -m)"
+          }
+        '';
       };
     };
 
