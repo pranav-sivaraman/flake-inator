@@ -12,8 +12,11 @@
         yamlfmt.enable = true;
         zizmor.enable = true;
         prettier.enable = true;
+        flake-edit = {
+          enable = true;
+          noLock = true;
+        };
       };
-
     };
   };
 }
