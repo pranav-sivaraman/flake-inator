@@ -101,14 +101,14 @@
                       {
                         name = "APP_ID";
                         valueFrom.secretKeyRef = {
-                          name = "renovate-app";
+                          name = "renovate-secrets";
                           key = "app-id";
                         };
                       }
                       {
                         name = "INSTALLATION_ID";
                         valueFrom.secretKeyRef = {
-                          name = "renovate-app";
+                          name = "renovate-secrets";
                           key = "installation-id";
                         };
                       }
@@ -183,7 +183,7 @@
                   {
                     name = "app-credentials";
                     secret = {
-                      secretName = "renovate-app";
+                      secretName = "renovate-secrets";
                       defaultMode = 288;
                       items = [
                         {
@@ -199,5 +199,9 @@
           };
         };
       };
+
+      applications.secrets.extraRawYamls = [
+        "${self}/secrets/cluster-renovate.yaml"
+      ];
     };
 }
