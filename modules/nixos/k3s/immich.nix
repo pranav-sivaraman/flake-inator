@@ -174,5 +174,9 @@
           };
         };
       };
+
+      applications.secrets.extraRawYamls = [
+        "${self}/secrets/cluster-immich.yaml"
+      ];
     };
 }
