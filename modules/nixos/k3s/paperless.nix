@@ -144,18 +144,6 @@
                 securityContext = security.pod;
               };
 
-              # Generate on first install, not in the Nix store or GitOps artifact.
-              secrets.paperless.stringData = {
-                secret-key = {
-                  value = "{{ randAlphaNum 64 }}";
-                  preferExistingSecret = true;
-                };
-                admin-password = {
-                  value = "{{ randAlphaNum 32 }}";
-                  preferExistingSecret = true;
-                };
-              };
-
               # The ES-580W creates an empty file, locks it, then overwrites it with the PDF.
               # Grant create/read/update on the inbox only, never delete.
               configMaps.webdav = {
@@ -181,7 +169,7 @@
                     securityContext = security.container // {
                       readOnlyRootFilesystem = true;
                     };
-                    env.SCANNER_PASSWORD_HASH = secretRef "paperless-webdav" "password-hash";
+                    env.SCANNER_PASSWORD_HASH = secretRef "paperless-secrets" "password-hash";
                     probes = {
                       readiness = webdavProbe;
                       liveness = webdavProbe;
@@ -221,9 +209,9 @@
                       PAPERLESS_URL = "https://${host}";
                       PAPERLESS_COOKIE_SECURE = "true";
                       PAPERLESS_TIME_ZONE = "America/New_York";
-                      PAPERLESS_SECRET_KEY = secretRef "paperless" "secret-key";
+                      PAPERLESS_SECRET_KEY = secretRef "paperless-secrets" "secret-key";
                       PAPERLESS_ADMIN_USER = "admin";
-                      PAPERLESS_ADMIN_PASSWORD = secretRef "paperless" "admin-password";
+                      PAPERLESS_ADMIN_PASSWORD = secretRef "paperless-secrets" "admin-password";
 
                       PAPERLESS_APPS = "allauth.socialaccount.providers.openid_connect";
                       # To add a user without opening signups, grant them access to the Pocket ID
@@ -233,8 +221,8 @@
                       PAPERLESS_DISABLE_REGULAR_LOGIN = "true";
                       PAPERLESS_REDIRECT_LOGIN_TO_SSO = "true";
                       PAPERLESS_SOCIALACCOUNT_ALLOW_SIGNUPS = "false";
-                      OIDC_CLIENT_ID = secretRef "paperless-oidc" "client-id";
-                      OIDC_CLIENT_SECRET = secretRef "paperless-oidc" "client-secret";
+                      OIDC_CLIENT_ID = secretRef "paperless-secrets" "client-id";
+                      OIDC_CLIENT_SECRET = secretRef "paperless-secrets" "client-secret";
                       PAPERLESS_SOCIALACCOUNT_PROVIDERS = {
                         # Kubelet expands references only to previously defined env vars.
                         dependsOn = [
@@ -391,5 +379,9 @@
           httpRoutes.paperless-webdav.spec = httpsRoute "scan.praarthana.space" "paperless-webdav" webdavPort;
         };
       };
+
+      applications.secrets.extraRawYamls = [
+        "${self}/secrets/cluster-paperless.yaml"
+      ];
     };
 }
