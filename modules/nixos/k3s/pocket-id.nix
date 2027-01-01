@@ -69,7 +69,7 @@
             spec.values = {
               image = self.lib.imageWithDigestTag "pocket-id";
               appUrl = "https://${host}";
-              existingSecret = "pocket-id";
+              existingSecret = "pocket-id-secrets";
               replicaCount = 1;
               podAnnotations = {
                 "k8up.io/backupcommand" = "/app/pocket-id export --path -";
@@ -110,5 +110,9 @@
           };
         };
       };
+
+      applications.secrets.extraRawYamls = [
+        "${self}/secrets/cluster-pocket-id.yaml"
+      ];
     };
 }
