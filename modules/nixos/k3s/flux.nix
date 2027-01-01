@@ -175,6 +175,11 @@ in
         })
       ];
 
+      applications.secrets = {
+        namespace = "flux-system";
+        output.path = "secrets";
+      };
+
       applications.infrastructure.resources = {
         namespaces.flux-system.metadata.labels = {
           "pod-security.kubernetes.io/enforce" = "restricted";
@@ -202,6 +207,21 @@ in
           path = "./infrastructure";
         };
 
+        kustomizations.secrets.spec = {
+          interval = "5m";
+          prune = false;
+          wait = true;
+          sourceRef = {
+            kind = "OCIRepository";
+            name = "flux-system";
+          };
+          path = "./secrets";
+          decryption = {
+            provider = "sops";
+            secretRef.name = "sops-age";
+          };
+        };
+
         kustomizations.apps = lib.mkIf hasApps {
           spec = {
             interval = "5m";
@@ -212,7 +232,10 @@ in
               name = "flux-system";
             };
             path = "./apps";
-            dependsOn = [ { name = "infrastructure"; } ];
+            dependsOn = [
+              { name = "infrastructure"; }
+              { name = "secrets"; }
+            ];
           };
         };
       };

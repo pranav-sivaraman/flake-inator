@@ -16,6 +16,10 @@
         })
       ];
 
+      applications.secrets.extraRawYamls = [
+        "${self}/secrets/cluster-cert-manager.yaml"
+      ];
+
       applications.infrastructure.resources = {
         namespaces.${namespace}.metadata.labels = {
           "pod-security.kubernetes.io/enforce" = "restricted";
@@ -43,7 +47,7 @@
               {
                 selector.dnsZones = [ domain ];
                 dns01.cloudflare.apiTokenSecretRef = {
-                  name = "cloudflare-api-token";
+                  name = "cert-manager-secrets";
                   key = "api-token";
                 };
               }
