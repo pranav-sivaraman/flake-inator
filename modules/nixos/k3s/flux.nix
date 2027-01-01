@@ -37,6 +37,7 @@ in
     let
       isServer = config.services.k3s.role == "server";
       bootstrap = import ./_bootstrap.nix { inherit pkgs lib; };
+      k3sServerSopsFile = "${self}/secrets/k3s-server.yaml";
 
       fluxOperatorChart =
         (inputs.nixidy.packages.${pkgs.stdenv.hostPlatform.system}.mkChartAttrs "${self}/charts")
@@ -44,7 +45,12 @@ in
     in
     {
       config = lib.mkIf isServer {
-        sops.secrets."ghcr/dockerconfigjson" = { };
+        sops.secrets."ghcr/dockerconfigjson" = {
+          sopsFile = k3sServerSopsFile;
+        };
+        sops.secrets."flux/ageKey" = {
+          sopsFile = k3sServerSopsFile;
+        };
 
         systemd.services.k3s-secrets = {
           description = "Reconcile Kubernetes secrets from sops-nix";
@@ -52,7 +58,7 @@ in
           wants = [ "k3s.service" ];
           wantedBy = [ "multi-user.target" ];
           environment.KUBECONFIG = "/etc/rancher/k3s/k3s.yaml";
-          restartTriggers = [ config.sops.secrets."ghcr/dockerconfigjson".sopsFile ];
+          restartTriggers = [ k3sServerSopsFile ];
           path = [
             pkgs.kubectl
             pkgs.coreutils
@@ -79,6 +85,10 @@ in
 
             kubectl -n flux-system create secret docker-registry ghcr-auth \
               --from-file=.dockerconfigjson=${config.sops.secrets."ghcr/dockerconfigjson".path} \
+              --dry-run=client -o yaml | kubectl apply -f -
+
+            kubectl -n flux-system create secret generic sops-age \
+              --from-file=identity.agekey=${config.sops.secrets."flux/ageKey".path} \
               --dry-run=client -o yaml | kubectl apply -f -
           '';
         };
