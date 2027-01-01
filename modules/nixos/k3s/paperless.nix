@@ -220,7 +220,7 @@
                       # and link Pocket ID under My Profile, then verify SSO before restoring both.
                       PAPERLESS_DISABLE_REGULAR_LOGIN = "true";
                       PAPERLESS_REDIRECT_LOGIN_TO_SSO = "true";
-                      PAPERLESS_SOCIALACCOUNT_ALLOW_SIGNUPS = "false";
+                      PAPERLESS_SOCIALACCOUNT_ALLOW_SIGNUPS = "true";
                       OIDC_CLIENT_ID = secretRef "paperless-secrets" "client-id";
                       OIDC_CLIENT_SECRET = secretRef "paperless-secrets" "client-secret";
                       PAPERLESS_SOCIALACCOUNT_PROVIDERS = {
