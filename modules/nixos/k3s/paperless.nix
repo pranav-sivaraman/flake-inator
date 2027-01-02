@@ -210,8 +210,6 @@
                       PAPERLESS_COOKIE_SECURE = "true";
                       PAPERLESS_TIME_ZONE = "America/New_York";
                       PAPERLESS_SECRET_KEY = secretRef "paperless-secrets" "secret-key";
-                      PAPERLESS_ADMIN_USER = "admin";
-                      PAPERLESS_ADMIN_PASSWORD = secretRef "paperless-secrets" "admin-password";
 
                       PAPERLESS_APPS = "allauth.socialaccount.providers.openid_connect";
                       # To add a user without opening signups, grant them access to the Pocket ID
