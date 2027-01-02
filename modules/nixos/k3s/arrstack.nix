@@ -70,5 +70,9 @@
           };
         };
       };
+
+      applications.secrets.extraRawYamls = [
+        "${self}/secrets/cluster-arrstack.yaml"
+      ];
     };
 }

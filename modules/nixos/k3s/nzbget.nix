@@ -30,14 +30,6 @@
                 securityContext = security.pod;
               };
 
-              secrets.nzbget.stringData = {
-                username = "nzbget";
-                password = {
-                  value = "{{ randAlphaNum 32 }}";
-                  preferExistingSecret = true;
-                };
-              };
-
               controllers.nzbget = {
                 strategy = "Recreate";
                 containers.nzbget = {
@@ -48,11 +40,11 @@
                     PUID = toString security.pod.runAsUser;
                     PGID = toString security.alpineUsersGid;
                     NZBGET_USER.valueFrom.secretKeyRef = {
-                      name = "nzbget";
+                      name = "arrstack-secrets";
                       key = "username";
                     };
                     NZBGET_PASS.valueFrom.secretKeyRef = {
-                      name = "nzbget";
+                      name = "arrstack-secrets";
                       key = "password";
                     };
                   };

@@ -127,7 +127,7 @@
                     env = map (key: {
                       name = key;
                       valueFrom.secretKeyRef = {
-                        name = "recyclarr-servarr-keys";
+                        name = "arrstack-secrets";
                         inherit key;
                       };
                     }) apiKeys;
